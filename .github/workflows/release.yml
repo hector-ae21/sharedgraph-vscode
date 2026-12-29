@@ -132,6 +132,17 @@ jobs:
         with:
           name: release
           path: release
+      - name: Create the namespace when it is missing
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_TOKEN }}
+        run: |
+          if ! OUTPUT="$(npx --no-install ovsx create-namespace hector-ae21 2>&1)"; then
+            if ! grep -qi 'already exists' <<< "$OUTPUT"; then
+              echo "$OUTPUT"
+              exit 1
+            fi
+          fi
+          echo "$OUTPUT"
       - name: Publish
         env:
           OVSX_PAT: ${{ secrets.OVSX_TOKEN }}

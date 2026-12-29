@@ -55,7 +55,10 @@ repository variable is `true`:
 | Variable | What it needs |
 | --- | --- |
 | `MARKETPLACE_READY` | The publisher `hector-ae21` on the Visual Studio Marketplace, with a [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) policy for owner `hector-ae21`, repository `sharedgraph-vscode`, workflow `release.yml` and environment `marketplace` |
-| `OPEN_VSX_READY` | The namespace `hector-ae21` on Open VSX and a token in the secret `OVSX_TOKEN` of the environment `open-vsx` |
+| `OPEN_VSX_READY` | A token in the secret `OVSX_TOKEN` of the environment `open-vsx`, of an account that may publish in the namespace `hector-ae21` |
+
+Before publishing to Open VSX, the workflow creates the namespace `hector-ae21` when it does not
+exist. Only the answer that it already exists is accepted as not being a failure.
 
 ## Security
 

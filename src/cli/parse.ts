@@ -1,6 +1,7 @@
 import type {
   CallResult,
   GraphState,
+  PathAnswer,
   QueryAnswer,
   QueryKind,
   StatusAnswer,
@@ -91,6 +92,31 @@ export function parseAnswer(kind: QueryKind, text: string): QueryAnswer {
     unresolved: list(answer['unresolved'], unresolved),
     omittedTargets: number(omitted['targets']),
     omittedResults: left,
+    truncated: boolean(answer['truncated']),
+  };
+}
+
+/**
+ * The answer of `path --json`.
+ *
+ * @param text - Standard output of the command.
+ * @returns The parts that are shown.
+ * @throws A `CommandFailure`.
+ */
+export function parsePath(text: string): PathAnswer {
+  const answer = parseOutput(text);
+  return {
+    graph: graphState(record(answer['graph'])),
+    found: boolean(answer['found']),
+    missing: list(answer['missing'], string),
+    steps: list(answer['steps'], (value) => {
+      const at = record(value)['at'];
+      const place = at === null ? null : record(at);
+      return {
+        ...symbol(value),
+        at: place && { file: string(place['file']), line: number(place['line']) },
+      };
+    }),
     truncated: boolean(answer['truncated']),
   };
 }

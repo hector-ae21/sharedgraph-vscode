@@ -1,7 +1,7 @@
-import type { Invocation, QueryAnswer, QueryKind, StatusAnswer } from '../types';
+import type { Invocation, PathAnswer, QueryAnswer, QueryKind, StatusAnswer } from '../types';
 import { CommandFailure } from './failure.js';
 import { locate } from './locate.js';
-import { parseAnswer, parseStatus } from './parse.js';
+import { parseAnswer, parsePath, parseStatus } from './parse.js';
 import { run } from './run.js';
 
 /** Oldest version whose `--json` answers keep their keys. */
@@ -56,6 +56,21 @@ export class Client {
     if (deep && kind !== 'impact') args.push('--deep');
     args.push('--', symbol);
     return parseAnswer(kind, await this.ask(args, cwd, QUERY_TIMEOUT, signal));
+  }
+
+  /**
+   * The shortest chain of calls from one function to another.
+   *
+   * @param cwd - A folder of the project.
+   * @param from - Start, written as for `query`; never read as an option.
+   * @param to - End, written the same way.
+   * @param signal - Stops the command.
+   * @returns The answer.
+   * @throws A `CommandFailure`.
+   */
+  async path(cwd: string, from: string, to: string, signal?: AbortSignal): Promise<PathAnswer> {
+    const args = ['path', '--json', '--', from, to];
+    return parsePath(await this.ask(args, cwd, QUERY_TIMEOUT, signal));
   }
 
   private async ask(

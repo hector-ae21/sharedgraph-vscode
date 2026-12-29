@@ -9,5 +9,14 @@
   "view.results": "Results",
   "view.welcome": "Place the cursor on a symbol and run Who Calls This, What This Calls or Impact of Changing This from the context menu.",
   "setting.path": "Absolute path of the `sharedgraph` command. Empty to find it on `PATH`. It can only be set for the user or the machine, not by a workspace.",
-  "setting.deep": "Follow calls further than one step in **Who Calls This** and **What This Calls**."
+  "setting.deep": "Follow calls further than one step in **Who Calls This** and **What This Calls**.",
+  "command.showChain": "Show Call Chain",
+  "command.chainCallers": "Show Callers",
+  "command.chainCalls": "Show Callees",
+  "view.chain": "Call Chain",
+  "view.chainWelcome": "Place the cursor on a function and run Show Call Chain from the context menu.",
+  "setting.codeLens": "Show the number of callers above each function. Each number in sight is a question to `sharedgraph`, so it is off by default.",
+  "setting.notifyBehind": "Say once for each commit of `HEAD` that the graph is behind it.",
+  "command.showNeighbourhood": "Show Callers and Callees Graph",
+  "command.showPath": "Show Path Between Functions"
 }

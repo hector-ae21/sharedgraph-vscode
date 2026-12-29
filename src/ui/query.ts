@@ -24,42 +24,17 @@ export class Queries {
    * @param kind - The query.
    */
   async ask(kind: QueryKind): Promise<void> {
-    const editor = vscode.window.activeTextEditor;
-    const folder = editor && vscode.workspace.getWorkspaceFolder(editor.document.uri);
-    if (!editor || folder?.uri.scheme !== 'file') {
-      void vscode.window.showInformationMessage(
-        vscode.l10n.t('Open a file of the workspace and place the cursor on a symbol.'),
-      );
-      return;
-    }
-    const range = editor.document.getWordRangeAtPosition(editor.selection.active);
-    const symbol = range ? editor.document.getText(range) : '';
-    if (!isSymbol(symbol)) {
-      void vscode.window.showInformationMessage(vscode.l10n.t('There is no symbol at the cursor.'));
-      return;
-    }
+    const asked = symbolAtCursor();
+    if (!asked) return;
+    const { folder, symbol } = asked;
     const deep = vscode.workspace.getConfiguration('sharedgraph', folder.uri).get('deep') === true;
     const cwd = folder.uri.fsPath;
     try {
-      const answer = await vscode.window.withProgress(
-        {
-          location: vscode.ProgressLocation.Notification,
-          title: vscode.l10n.t('Sharedgraph: asking about {0}', symbol),
-          cancellable: true,
-        },
-        async (_progress, token) => {
-          const running = new AbortController();
-          token.onCancellationRequested(() => running.abort());
-          return this.client.query(kind, cwd, symbol, deep, running.signal);
-        },
+      const answer = await withProgress(symbol, (signal) =>
+        this.client.query(kind, cwd, symbol, deep, signal),
       );
       if (!answer.found) {
-        void vscode.window.showInformationMessage(
-          vscode.l10n.t(
-            '{0} is not in the graph. It may be newer than the graph; search the files instead.',
-            symbol,
-          ),
-        );
+        tellNotFound(symbol);
         return;
       }
       const target = await pickTarget(answer);
@@ -80,24 +55,112 @@ export class Queries {
    *
    * @param file - Path relative to the project root.
    * @param line - Line, starting at 1.
+   * @param root - Root of the project, by default that of the results view.
    */
-  async open(file: string, line: number): Promise<void> {
-    const folders = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
-    const path = this.root ? await fileInside(this.root, file, folders) : null;
-    if (!path) {
-      void vscode.window.showWarningMessage(
-        vscode.l10n.t('{0} is not a file of this workspace.', file),
-      );
-      return;
-    }
-    const position = new vscode.Position(Math.max(line - 1, 0), 0);
-    await vscode.window.showTextDocument(vscode.Uri.file(path), {
-      selection: new vscode.Range(position, position),
-    });
+  async open(file: string, line: number, root: string | undefined = this.root): Promise<void> {
+    await openLocation(root, file, line);
   }
 }
 
-async function pickTarget(answer: QueryAnswer): Promise<number | null | undefined> {
+/**
+ * Opens a place of the project, only when its file is inside the workspace.
+ *
+ * @param root - Root of the project.
+ * @param file - Path relative to the root.
+ * @param line - Line, starting at 1.
+ * @param column - Where to open it, by default the active group.
+ */
+export async function openLocation(
+  root: string | undefined,
+  file: string,
+  line: number,
+  column?: vscode.ViewColumn,
+): Promise<void> {
+  const folders = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
+  const path = root ? await fileInside(root, file, folders) : null;
+  if (!path) {
+    void vscode.window.showWarningMessage(
+      vscode.l10n.t('{0} is not a file of this workspace.', file),
+    );
+    return;
+  }
+  const position = new vscode.Position(Math.max(line - 1, 0), 0);
+  await vscode.window.showTextDocument(vscode.Uri.file(path), {
+    selection: new vscode.Range(position, position),
+    ...(column ? { viewColumn: column } : {}),
+  });
+}
+
+/**
+ * The symbol under the cursor of a file of the workspace. Says why when there is none.
+ *
+ * @returns The symbol and the folder of its file.
+ */
+export function symbolAtCursor(): { symbol: string; folder: vscode.WorkspaceFolder } | undefined {
+  const editor = vscode.window.activeTextEditor;
+  const folder = editor && vscode.workspace.getWorkspaceFolder(editor.document.uri);
+  if (!editor || folder?.uri.scheme !== 'file') {
+    void vscode.window.showInformationMessage(
+      vscode.l10n.t('Open a file of the workspace and place the cursor on a symbol.'),
+    );
+    return undefined;
+  }
+  const range = editor.document.getWordRangeAtPosition(editor.selection.active);
+  const symbol = range ? editor.document.getText(range) : '';
+  if (!isSymbol(symbol)) {
+    void vscode.window.showInformationMessage(vscode.l10n.t('There is no symbol at the cursor.'));
+    return undefined;
+  }
+  return { symbol, folder };
+}
+
+/**
+ * Runs a question with a notification that can cancel it.
+ *
+ * @param symbol - What is asked about.
+ * @param task - The question.
+ * @returns Its answer.
+ */
+export function withProgress<T>(
+  symbol: string,
+  task: (signal: AbortSignal) => Promise<T>,
+): Thenable<T> {
+  return vscode.window.withProgress(
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: vscode.l10n.t('Sharedgraph: asking about {0}', symbol),
+      cancellable: true,
+    },
+    async (_progress, token) => {
+      const running = new AbortController();
+      token.onCancellationRequested(() => running.abort());
+      return task(running.signal);
+    },
+  );
+}
+
+/**
+ * Says that a symbol has no definition in the graph.
+ *
+ * @param symbol - The symbol.
+ */
+export function tellNotFound(symbol: string): void {
+  void vscode.window.showInformationMessage(
+    vscode.l10n.t(
+      '{0} is not in the graph. It may be newer than the graph; search the files instead.',
+      symbol,
+    ),
+  );
+}
+
+/**
+ * Which definition is meant when several match.
+ *
+ * @param answer - The answer.
+ * @returns Its index, `null` when there is nothing to choose, or `undefined`
+ * when the person dismissed the list.
+ */
+export async function pickTarget(answer: QueryAnswer): Promise<number | null | undefined> {
   if (answer.targets.length < 2) return null;
   const chosen = await vscode.window.showQuickPick(
     answer.targets.map((target, index) => ({
