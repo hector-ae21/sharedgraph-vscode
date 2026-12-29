@@ -9,6 +9,7 @@ import { projectRoot } from '../cli/paths.js';
 import { symbolLabel } from '../cli/results.js';
 import type { CallMap, ChainNode, LeftOut, Page, PathAnswer, SymbolRef } from '../types';
 import { activeFolder } from './folder.js';
+import { shown as translated } from './label.js';
 import { describeFailure } from './messages.js';
 import { openLocation, pickTarget, symbolAtCursor, tellNotFound, withProgress } from './query.js';
 
@@ -131,7 +132,7 @@ export class MapPanel implements vscode.Disposable {
       (direction, symbol) => this.client.query(direction, cwd, symbolQuery(symbol), false, signal),
       signal,
     );
-    const title = vscode.l10n.t('Around {0}', symbolLabel(centre));
+    const title = vscode.l10n.t('Around {0}', translated(symbolLabel(centre)));
     this.show({ page: page(title, map, notes(map.leftOut), 0), map, root });
   }
 
@@ -215,7 +216,7 @@ function page(
 ): Page {
   const label = (index: number): string => {
     const node = map.nodes[index];
-    return node ? symbolLabel(node.symbol) : '';
+    return node ? translated(symbolLabel(node.symbol)) : '';
   };
   return {
     title,
@@ -230,7 +231,7 @@ function page(
         extra(index),
       ];
       return {
-        label: symbolLabel(node.symbol),
+        label: label(index),
         detail: `${node.symbol.file}:${node.symbol.line}`,
         relations: relations.filter(Boolean).join(', '),
         level: node.level,

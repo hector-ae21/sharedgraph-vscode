@@ -7,6 +7,16 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
+### Added
+
+- Documentation of the features, settings, limits and privacy, with screenshots.
+
+### Changed
+
+- Code outside every function is named in the language of the editor.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

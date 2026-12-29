@@ -5,6 +5,7 @@ import { CommandFailure } from '../cli/failure.js';
 import { projectRoot } from '../cli/paths.js';
 import { symbolLabel } from '../cli/results.js';
 import type { ChainDirection, ChainExpansion, ChainNode, SymbolRef } from '../types';
+import { shown } from './label.js';
 import { describeFailure } from './messages.js';
 import { pickTarget, symbolAtCursor, tellNotFound, withProgress } from './query.js';
 
@@ -123,7 +124,7 @@ export class ChainTree implements vscode.TreeDataProvider<ChainNode>, vscode.Dis
       : node.parent
         ? vscode.TreeItemCollapsibleState.Collapsed
         : vscode.TreeItemCollapsibleState.Expanded;
-    const item = new vscode.TreeItem(symbolLabel(node.symbol), state);
+    const item = new vscode.TreeItem(shown(symbolLabel(node.symbol)), state);
     const place = `${node.open.file}:${node.open.line}`;
     item.description = node.cycle ? `${vscode.l10n.t('cycle')}, ${place}` : place;
     item.tooltip = node.cycle

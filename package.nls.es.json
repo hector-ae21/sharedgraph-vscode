@@ -1,5 +1,5 @@
 {
-  "extension.description": "Consulta quién llama a una función y a qué afecta un cambio con el grafo de código de tu repositorio",
+  "extension.description": "Vea quién llama a una función y a qué afecta un cambio con el grafo de código de su repositorio",
   "capabilities.untrusted": "La extensión ejecuta el comando sharedgraph instalado en este equipo sobre los ficheros del área de trabajo.",
   "command.callers": "Quién llama a esto",
   "command.calls": "A qué llama esto",
@@ -7,7 +7,7 @@
   "command.refresh": "Actualizar el estado del grafo",
   "command.showStatus": "Mostrar el estado del grafo",
   "view.results": "Resultados",
-  "view.welcome": "Coloca el cursor en un símbolo y ejecuta Quién llama a esto, A qué llama esto o Impacto de cambiar esto desde el menú contextual.",
+  "view.welcome": "Sitúe el cursor en un símbolo y ejecute Quién llama a esto, A qué llama esto o Impacto de cambiar esto desde el menú contextual.",
   "setting.path": "Ruta absoluta del comando `sharedgraph`. Vacía para buscarlo en `PATH`. Solo se puede definir para el usuario o el equipo, no desde un área de trabajo.",
   "setting.deep": "Seguir las llamadas más allá de un paso en **Quién llama a esto** y **A qué llama esto**.",
   "command.showChain": "Mostrar la cadena de llamadas",

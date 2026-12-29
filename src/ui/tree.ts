@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import type { FileGroup, ResultEntry } from '../types';
+import { shown } from './label.js';
 
 /** What the results view shows. */
 export class ResultsTree implements vscode.TreeDataProvider<FileGroup | ResultEntry> {
@@ -34,7 +35,7 @@ export class ResultsTree implements vscode.TreeDataProvider<FileGroup | ResultEn
       item.description = String(node.entries.length);
       return item;
     }
-    const item = new vscode.TreeItem(node.label);
+    const item = new vscode.TreeItem(shown(node.label));
     item.description = description(node);
     item.tooltip = `${node.file}:${node.line}`;
     item.iconPath = new vscode.ThemeIcon(
@@ -54,7 +55,7 @@ function description(entry: ResultEntry): string {
   if (entry.kind === 'test') parts.push(vscode.l10n.t('test'));
   if (entry.callee) parts.push(vscode.l10n.t('unresolved call to {0}', entry.callee));
   if (entry.depth > 1) parts.push(vscode.l10n.t('{0} steps', entry.depth));
-  if (entry.via) parts.push(vscode.l10n.t('via {0}', entry.via));
+  if (entry.via) parts.push(vscode.l10n.t('via {0}', shown(entry.via)));
   if (entry.calledAt) parts.push(vscode.l10n.t('called at {0}', entry.calledAt));
   return parts.join(', ');
 }

@@ -43,7 +43,7 @@ export async function run(): Promise<void> {
   assert.equal(vscode.window.activeTextEditor?.selection.active.line, 2);
 
   await chain(api, file);
-  await lenses(file);
+  await lenses(api, file);
   await drawings(api, file);
   console.log('Integration tests passed.');
 }
@@ -70,7 +70,7 @@ async function chain(api: ExtensionApi, file: vscode.Uri): Promise<void> {
   await vscode.commands.executeCommand('sharedgraph.chainCallers');
 }
 
-async function lenses(file: vscode.Uri): Promise<void> {
+async function lenses(api: ExtensionApi, file: vscode.Uri): Promise<void> {
   const settings = vscode.workspace.getConfiguration('sharedgraph');
   await settings.update('codeLens', true, vscode.ConfigurationTarget.Global);
   let titles: (string | undefined)[] = [];
@@ -84,6 +84,16 @@ async function lenses(file: vscode.Uri): Promise<void> {
     if (titles.length < 2) await new Promise((resolve) => setTimeout(resolve, 500));
   }
   assert.deepEqual(titles, ['1 caller', '1 caller']);
+
+  const [first] = await vscode.commands.executeCommand<vscode.CodeLens[]>(
+    'vscode.executeCodeLensProvider',
+    file,
+    10,
+  );
+  assert.ok(first?.command);
+  await vscode.commands.executeCommand(first.command.command, ...(first.command.arguments ?? []));
+  const [start] = await api.chain();
+  assert.equal(label(start), 'greet', 'the lens starts the chain at its function');
   await settings.update('codeLens', false, vscode.ConfigurationTarget.Global);
 }
 

@@ -35,6 +35,37 @@ describe('texts', () => {
     assert.deepEqual(Object.keys(spanish).sort(), [...(await messages())].sort());
   });
 
+  it('keeps the placeholders and the names of settings and commands in Spanish', async () => {
+    const marks = (text: string): string[] => [...text.matchAll(/\{\d+\}|`[^`]+`/g)].flat().sort();
+    const bundle = await json('l10n/bundle.l10n.es.json');
+    const english = await json('package.nls.json');
+    const spanish = await json('package.nls.es.json');
+    const pairs = [
+      ...Object.entries(bundle),
+      ...Object.entries(english).map(([key, text]) => [text, spanish[key] ?? ''] as const),
+    ];
+    for (const [source, translation] of pairs) {
+      assert.ok(translation?.trim(), source);
+      assert.deepEqual(marks(translation as string), marks(source as string), source);
+    }
+  });
+
+  it('writes no text of the manifest outside the package files', async () => {
+    const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as unknown;
+    const literal: string[] = [];
+    const visit = (value: unknown, key: string): void => {
+      if (typeof value === 'object' && value !== null) {
+        for (const [name, inner] of Object.entries(value)) visit(inner, name);
+        return;
+      }
+      const texts = ['title', 'description', 'markdownDescription', 'contents', 'name'];
+      if (!texts.includes(key) || typeof value !== 'string') return;
+      if (!value.startsWith('%') && value !== 'Sharedgraph') literal.push(value);
+    };
+    visit((manifest as { contributes: unknown }).contributes, '');
+    assert.deepEqual(literal, []);
+  });
+
   it('has the same keys in both package files, all of them used', async () => {
     const english = await json('package.nls.json');
     const spanish = await json('package.nls.es.json');
