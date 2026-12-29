@@ -1,7 +1,10 @@
 import * as vscode from 'vscode';
 import { Client } from './cli/client.js';
-import type { ExtensionApi, QueryKind } from './types';
+import type { ExtensionApi, LensTarget, QueryKind, StatusState } from './types';
+import { ChainTree } from './ui/chain.js';
 import { watchHead } from './ui/git.js';
+import { CallerLenses } from './ui/lens.js';
+import { noticeBehind } from './ui/notice.js';
 import { Queries } from './ui/query.js';
 import { StatusBar } from './ui/status.js';
 import { ResultsTree } from './ui/tree.js';
@@ -18,7 +21,20 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
   const client = new Client(
     () => vscode.workspace.getConfiguration('sharedgraph').get<string>('path') ?? '',
   );
-  const status = new StatusBar(client);
+  let graph = '';
+  const status: StatusBar = new StatusBar(client, (state) => {
+    noticeBehind(state, context.workspaceState);
+    const now = graphKey(state);
+    if (now === graph) return;
+    graph = now;
+    lenses.clear();
+    chain.reload();
+  });
+  const lenses = new CallerLenses(client, () => {
+    const kind = status.current()?.kind;
+    return kind === 'current' || kind === 'behind';
+  });
+  const chain = new ChainTree(client);
   const tree = new ResultsTree();
   const view = vscode.window.createTreeView('sharedgraph.results', { treeDataProvider: tree });
   const queries = new Queries(client, tree, view);
@@ -27,11 +43,22 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
   context.subscriptions.push(
     status,
     view,
+    lenses,
+    chain,
+    vscode.languages.registerCodeLensProvider({ scheme: 'file' }, lenses),
+    vscode.commands.registerCommand('sharedgraph.showChain', () => chain.ask()),
+    vscode.commands.registerCommand('sharedgraph.openChain', (target: LensTarget) =>
+      chain.show(target.cwd, { ...target }),
+    ),
+    vscode.commands.registerCommand('sharedgraph.chainCallers', () => chain.turn('callers')),
+    vscode.commands.registerCommand('sharedgraph.chainCalls', () => chain.turn('calls')),
+    vscode.workspace.onDidSaveTextDocument(() => lenses.clear()),
     ...QUERIES.map((kind) =>
       vscode.commands.registerCommand(`sharedgraph.${kind}`, () => queries.ask(kind)),
     ),
-    vscode.commands.registerCommand('sharedgraph.openResult', (file: string, line: number) =>
-      queries.open(file, line),
+    vscode.commands.registerCommand(
+      'sharedgraph.openResult',
+      (file: string, line: number, root?: string) => queries.open(file, line, root),
     ),
     vscode.commands.registerCommand('sharedgraph.refresh', () => status.refresh()),
     vscode.commands.registerCommand('sharedgraph.showStatus', () => status.show()),
@@ -41,10 +68,21 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     vscode.workspace.onDidChangeWorkspaceFolders(refresh),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('sharedgraph.path')) refresh();
+      if (event.affectsConfiguration('sharedgraph.codeLens')) lenses.clear();
     }),
   );
   void watchHead(refresh, context.subscriptions);
   refresh();
 
-  return { status: () => status.current(), results: () => tree.files() };
+  return {
+    status: () => status.current(),
+    results: () => tree.files(),
+    chain: (node) => chain.getChildren(node),
+  };
+}
+
+function graphKey(state: StatusState): string {
+  if (state.kind === 'failed') return state.kind;
+  const { project, head, graph } = state.answer;
+  return [project, head, graph?.commit].join('@');
 }

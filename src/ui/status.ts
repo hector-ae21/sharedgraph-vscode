@@ -12,7 +12,14 @@ export class StatusBar implements vscode.Disposable {
   private folder: string | undefined;
   private running: AbortController | undefined;
 
-  constructor(private readonly client: Client) {
+  /**
+   * @param client - Asks the command.
+   * @param read - Called with each state that is read.
+   */
+  constructor(
+    private readonly client: Client,
+    private readonly read: (state: StatusState) => void = () => {},
+  ) {
     this.item.command = 'sharedgraph.showStatus';
     this.item.name = 'Sharedgraph';
   }
@@ -47,6 +54,7 @@ export class StatusBar implements vscode.Disposable {
     this.state = state;
     this.item.text = text(state);
     this.item.tooltip = details(state).join('\n');
+    this.read(state);
   }
 
   /** Reads the state again only when the active file moved to another folder. */

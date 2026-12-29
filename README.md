@@ -22,6 +22,7 @@ Place the cursor on a symbol and use the context menu of the editor or the comma
 | Sharedgraph: Who Calls This | The places that call the function |
 | Sharedgraph: What This Calls | The functions it calls |
 | Sharedgraph: Impact of Changing This | Its callers by distance, with those in tests marked |
+| Sharedgraph: Show Call Chain | The chain of callers or callees of the function, one step at a time |
 | Sharedgraph: Show Graph State | The details behind the status bar item |
 | Sharedgraph: Refresh Graph State | Reads the state again |
 
@@ -33,12 +34,35 @@ not found. It is read again when the branch or the commit of `HEAD` changes (thr
 Git extension), when you move to a file of another workspace folder and on request. It is not
 polled.
 
+## Call chain
+
+**Show Call Chain** fills the **Call Chain** view of the explorer. Expand a function to ask for
+the next step, switch between callers and callees with the button of the view, and select a line
+to open its file. A function that is already above in the same chain is marked as a cycle and
+does not expand.
+
+## Caller counts
+
+With `sharedgraph.codeLens` on, the number of functions that call each function appears above it.
+Callers in tests are not counted, as in **Who Calls This**. Functions and methods are those the
+language support of the editor reports, up to 200 in a file.
+
+- There is no number when it could belong to another definition: several definitions match, some
+  call of that name could not be assigned, the answer is partial, or the definition is not in the
+  graph. The line then reads **Callers**.
+- Only the lines in sight are asked about, two at a time, and the answers are kept until the
+  commit, the graph or a saved file changes.
+- Each one is a question to `sharedgraph`, which counts it in `sharedgraph stats`. That is why the
+  setting is off by default.
+
 ## Settings
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `sharedgraph.path` | empty | Absolute path of the command. Empty finds it on `PATH`. A workspace cannot set it |
 | `sharedgraph.deep` | `false` | Follow calls further than one step in Who Calls This and What This Calls |
+| `sharedgraph.codeLens` | `false` | Show the number of callers above each function |
+| `sharedgraph.notifyBehind` | `true` | Say once for each commit of `HEAD` that the graph is behind it |
 
 ## Limits
 

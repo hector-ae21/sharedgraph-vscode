@@ -9,5 +9,12 @@
   "view.results": "Resultados",
   "view.welcome": "Coloca el cursor en un símbolo y ejecuta Quién llama a esto, A qué llama esto o Impacto de cambiar esto desde el menú contextual.",
   "setting.path": "Ruta absoluta del comando `sharedgraph`. Vacía para buscarlo en `PATH`. Solo se puede definir para el usuario o el equipo, no desde un área de trabajo.",
-  "setting.deep": "Seguir las llamadas más allá de un paso en **Quién llama a esto** y **A qué llama esto**."
+  "setting.deep": "Seguir las llamadas más allá de un paso en **Quién llama a esto** y **A qué llama esto**.",
+  "command.showChain": "Mostrar la cadena de llamadas",
+  "command.chainCallers": "Mostrar quién llama",
+  "command.chainCalls": "Mostrar a qué se llama",
+  "view.chain": "Cadena de llamadas",
+  "view.chainWelcome": "Para empezar, sitúe el cursor en una función y ejecute Mostrar la cadena de llamadas desde el menú contextual.",
+  "setting.codeLens": "Mostrar encima de cada función cuántas funciones la llaman. Cada número visible es una consulta a `sharedgraph`, por lo que está desactivado de forma predeterminada.",
+  "setting.notifyBehind": "Avisar una vez por cada commit de `HEAD` de que el grafo está por detrás."
 }

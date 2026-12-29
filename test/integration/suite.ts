@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import * as vscode from 'vscode';
-import type { ExtensionApi } from '../../src/types';
+import type { ChainNode, ExtensionApi } from '../../src/types';
 
 /** The tests that run inside the editor. */
 export async function run(): Promise<void> {
@@ -10,7 +10,7 @@ export async function run(): Promise<void> {
   const api = await extension.activate();
 
   const commands = await vscode.commands.getCommands(true);
-  for (const name of ['callers', 'calls', 'impact', 'refresh', 'showStatus']) {
+  for (const name of ['callers', 'calls', 'impact', 'refresh', 'showStatus', 'showChain']) {
     assert.ok(commands.includes(`sharedgraph.${name}`), name);
   }
 
@@ -32,5 +32,51 @@ export async function run(): Promise<void> {
 
   await vscode.commands.executeCommand('sharedgraph.openResult', 'src/app.ts', 3);
   assert.equal(vscode.window.activeTextEditor?.selection.active.line, 2);
+
+  await chain(api, file);
+  await lenses(file);
   console.log('Integration tests passed.');
+}
+
+async function chain(api: ExtensionApi, file: vscode.Uri): Promise<void> {
+  const editor = await vscode.window.showTextDocument(file);
+  const onGreet = new vscode.Position(0, 10);
+  editor.selection = new vscode.Selection(onGreet, onGreet);
+  await vscode.commands.executeCommand('sharedgraph.showChain');
+
+  const [start] = await api.chain();
+  assert.equal(label(start), 'greet');
+  const [caller] = await api.chain(start);
+  assert.equal(label(caller), 'main');
+  const [again] = await api.chain(caller);
+  assert.ok(again?.kind === 'function' && again.cycle, 'the cycle is marked');
+  assert.deepEqual(await api.chain(again), []);
+
+  await vscode.commands.executeCommand('sharedgraph.chainCalls');
+  const [turned] = await api.chain();
+  const [callee] = await api.chain(turned);
+  assert.ok(callee?.kind === 'function');
+  assert.equal(callee.open.line, 2);
+  await vscode.commands.executeCommand('sharedgraph.chainCallers');
+}
+
+async function lenses(file: vscode.Uri): Promise<void> {
+  const settings = vscode.workspace.getConfiguration('sharedgraph');
+  await settings.update('codeLens', true, vscode.ConfigurationTarget.Global);
+  let titles: (string | undefined)[] = [];
+  for (let tries = 0; tries < 120 && titles.length < 2; tries++) {
+    const found = await vscode.commands.executeCommand<vscode.CodeLens[]>(
+      'vscode.executeCodeLensProvider',
+      file,
+      10,
+    );
+    titles = found.map((lens) => lens.command?.title);
+    if (titles.length < 2) await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  assert.deepEqual(titles, ['1 caller', '1 caller']);
+  await settings.update('codeLens', false, vscode.ConfigurationTarget.Global);
+}
+
+function label(node: ChainNode | undefined): string | undefined {
+  return node?.kind === 'function' ? node.symbol.name : node?.text;
 }

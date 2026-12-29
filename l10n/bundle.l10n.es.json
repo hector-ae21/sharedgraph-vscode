@@ -52,5 +52,19 @@
   "Graph {0}, commits behind: {1}.": "Grafo {0}, commits por detrás: {1}.",
   "No results.": "Sin resultados.",
   "Results left out: {0}.": "Resultados omitidos: {0}.",
-  "The search stopped at its bound; the answer is partial.": "La búsqueda se detuvo en su límite; la respuesta es parcial."
+  "The search stopped at its bound; the answer is partial.": "La búsqueda se detuvo en su límite; la respuesta es parcial.",
+  "Callers": "Quién llama",
+  "Callees": "A qué llama",
+  "cycle": "ciclo",
+  "This function is already above in the chain.": "Esta función ya aparece más arriba en la cadena.",
+  "No callers found.": "No se ha encontrado quién la llame.",
+  "No callees found.": "No se han encontrado llamadas.",
+  "Calls that could not be assigned: {0}.": "Llamadas sin asignar: {0}.",
+  "Callers outside tests, from the graph. Select to see the chain.": "Funciones que la llaman fuera de las pruebas, según el grafo. Seleccionar para ver la cadena.",
+  "1 caller": "1 función la llama",
+  "{0} callers": "{0} funciones la llaman",
+  "Show Graph State": "Mostrar el estado del grafo",
+  "Don't Show Again": "No volver a mostrar",
+  "The graph is behind HEAD by {0} commits.": "El grafo está {0} commits por detrás de HEAD.",
+  "The graph is behind HEAD.": "El grafo está por detrás de HEAD."
 }

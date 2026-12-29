@@ -25,13 +25,18 @@ else if (symbol === 'nograph') {
   print({ error: { code: 'graph.missing', message: 'There is no graph.', hint: 'Build one.' } });
   process.exitCode = 3;
 } else {
-  const found = symbol !== 'absent';
-  const target = { name: symbol, owner: null, file: 'src/app.ts', line: 1 };
-  const call = { target: 0, name: 'main', owner: null, file: 'src/app.ts', line: 2,
+  const name = symbol.split('@')[0].split('.').pop();
+  const found = name !== 'absent';
+  const target = { name, owner: null, file: 'src/app.ts', line: name === 'main' ? 2 : 1 };
+  const other = name === 'main' ? { name: 'greet', line: 1 } : { name: 'main', line: 2 };
+  const call = { target: 0, ...other, owner: null, file: 'src/app.ts',
     at: { file: 'src/app.ts', line: 3 }, depth: 1, via: null, source: 'graph' };
   const list = found ? [call] : [];
-  const common = { kind: args[0], query: symbol, graph, found, targets: found ? [target] : [],
-    unresolved: [], truncated: false };
+  const targets = found ? [target] : [];
+  if (name === 'twice') targets.push({ ...target, file: 'src/other.ts' });
+  const loose = { callee: name, name: 'load', file: 'src/app.ts', line: 3 };
+  const common = { kind: args[0], query: symbol, graph, found, targets,
+    unresolved: name === 'loose' ? [loose] : [], truncated: false };
   print(args[0] === 'impact'
     ? { ...common, callers: list, tests: [],
         omitted: { targets: 0, callers: 0, tests: 0, unresolved: 0, files: 0 } }
