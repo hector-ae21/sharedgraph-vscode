@@ -54,7 +54,7 @@ spaces.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported privately to the maintainer through
-[GitHub](https://github.com/hector-ae21/ai_sharedgraph/security/advisories/new). All complaints
+[GitHub](https://github.com/hector-ae21/sharedgraph-vscode/security/advisories/new). All complaints
 will be reviewed and investigated promptly and fairly.
 
 ## Attribution
