@@ -2,7 +2,7 @@
   "name": "sharedgraph-vscode",
   "displayName": "Sharedgraph",
   "description": "%extension.description%",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "hector-ae21",
   "license": "Apache-2.0",
   "author": "Hector Arrechea (https://github.com/hector-ae21)",
@@ -78,6 +78,16 @@
         "icon": "$(call-outgoing)"
       },
       {
+        "command": "sharedgraph.showNeighbourhood",
+        "title": "%command.showNeighbourhood%",
+        "category": "Sharedgraph"
+      },
+      {
+        "command": "sharedgraph.showPath",
+        "title": "%command.showPath%",
+        "category": "Sharedgraph"
+      },
+      {
         "command": "sharedgraph.refresh",
         "title": "%command.refresh%",
         "category": "Sharedgraph",
@@ -110,6 +120,16 @@
           "command": "sharedgraph.showChain",
           "when": "resourceScheme == file",
           "group": "sharedgraph@4"
+        },
+        {
+          "command": "sharedgraph.showNeighbourhood",
+          "when": "resourceScheme == file",
+          "group": "sharedgraph@5"
+        },
+        {
+          "command": "sharedgraph.showPath",
+          "when": "resourceScheme == file",
+          "group": "sharedgraph@6"
         }
       ],
       "view/title": [
@@ -122,6 +142,13 @@
           "command": "sharedgraph.chainCallers",
           "when": "view == sharedgraph.chain && sharedgraph.chainDirection == calls",
           "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "sharedgraph.showNeighbourhood",
+          "when": "view == sharedgraph.chain && viewItem == function",
+          "group": "sharedgraph@1"
         }
       ]
     },

@@ -18,6 +18,15 @@ else if (args[0] === 'status') {
     store: { url: null, commit: null },
   });
   process.exitCode = 3;
+} else if (args[0] === 'path') {
+  const to = args[args.indexOf('--') + 2];
+  const missing = [symbol, to].filter((name) => name === 'absent');
+  const steps = missing.length ? [] : [
+    { name: symbol, owner: null, file: 'src/app.ts', line: 2, at: null },
+    { name: to, owner: null, file: 'src/app.ts', line: 1, at: { file: 'src/app.ts', line: 3 } },
+  ];
+  print({ kind: 'path', from: symbol, to, graph, found: steps.length > 0, missing, steps,
+    truncated: false });
 } else if (symbol === 'sleep') setTimeout(() => {}, 60000);
 else if (symbol === 'flood') process.stdout.write('x'.repeat(1 << 20));
 else if (symbol === 'echo') print({ args, cwd: process.cwd() });

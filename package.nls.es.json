@@ -16,5 +16,7 @@
   "view.chain": "Cadena de llamadas",
   "view.chainWelcome": "Para empezar, sitúe el cursor en una función y ejecute Mostrar la cadena de llamadas desde el menú contextual.",
   "setting.codeLens": "Mostrar encima de cada función cuántas funciones la llaman. Cada número visible es una consulta a `sharedgraph`, por lo que está desactivado de forma predeterminada.",
-  "setting.notifyBehind": "Avisar una vez por cada commit de `HEAD` de que el grafo está por detrás."
+  "setting.notifyBehind": "Avisar una vez por cada commit de `HEAD` de que el grafo está por detrás.",
+  "command.showNeighbourhood": "Dibujar quién la llama y a qué llama",
+  "command.showPath": "Mostrar el camino entre dos funciones"
 }

@@ -58,19 +58,37 @@ export class Queries {
    * @param root - Root of the project, by default that of the results view.
    */
   async open(file: string, line: number, root: string | undefined = this.root): Promise<void> {
-    const folders = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
-    const path = root ? await fileInside(root, file, folders) : null;
-    if (!path) {
-      void vscode.window.showWarningMessage(
-        vscode.l10n.t('{0} is not a file of this workspace.', file),
-      );
-      return;
-    }
-    const position = new vscode.Position(Math.max(line - 1, 0), 0);
-    await vscode.window.showTextDocument(vscode.Uri.file(path), {
-      selection: new vscode.Range(position, position),
-    });
+    await openLocation(root, file, line);
   }
+}
+
+/**
+ * Opens a place of the project, only when its file is inside the workspace.
+ *
+ * @param root - Root of the project.
+ * @param file - Path relative to the root.
+ * @param line - Line, starting at 1.
+ * @param column - Where to open it, by default the active group.
+ */
+export async function openLocation(
+  root: string | undefined,
+  file: string,
+  line: number,
+  column?: vscode.ViewColumn,
+): Promise<void> {
+  const folders = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
+  const path = root ? await fileInside(root, file, folders) : null;
+  if (!path) {
+    void vscode.window.showWarningMessage(
+      vscode.l10n.t('{0} is not a file of this workspace.', file),
+    );
+    return;
+  }
+  const position = new vscode.Position(Math.max(line - 1, 0), 0);
+  await vscode.window.showTextDocument(vscode.Uri.file(path), {
+    selection: new vscode.Range(position, position),
+    ...(column ? { viewColumn: column } : {}),
+  });
 }
 
 /**

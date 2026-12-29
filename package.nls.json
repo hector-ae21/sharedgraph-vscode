@@ -16,5 +16,7 @@
   "view.chain": "Call Chain",
   "view.chainWelcome": "Place the cursor on a function and run Show Call Chain from the context menu.",
   "setting.codeLens": "Show the number of callers above each function. Each number in sight is a question to `sharedgraph`, so it is off by default.",
-  "setting.notifyBehind": "Say once for each commit of `HEAD` that the graph is behind it."
+  "setting.notifyBehind": "Say once for each commit of `HEAD` that the graph is behind it.",
+  "command.showNeighbourhood": "Show Callers and Callees Graph",
+  "command.showPath": "Show Path Between Functions"
 }

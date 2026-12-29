@@ -7,6 +7,14 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+### Added
+
+- **Show Callers and Callees Graph**: a drawing of the functions around one, up to two calls in
+  each direction, that states what it leaves out and lists the same as text.
+- **Show Path Between Functions**: the shortest chain of calls from one function to another.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

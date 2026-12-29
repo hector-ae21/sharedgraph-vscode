@@ -1,6 +1,7 @@
 import type { FailureDetail, FailureKind } from './command.js';
 import type { StatusAnswer } from './answers.js';
 import type { ChainNode } from './chain.js';
+import type { Page } from './map.js';
 
 /** What one line of the results tree is about. */
 export type EntryKind = 'call' | 'test' | 'unresolved';
@@ -46,4 +47,8 @@ export interface ExtensionApi {
   results(): readonly FileGroup[];
   /** The lines of the call chain view below a line, or the first one. */
   chain(node?: ChainNode): Promise<ChainNode[]>;
+  /** What the webview of calls shows, when it is open. */
+  map(): Page | undefined;
+  /** What selecting a function of the webview does. */
+  openMapNode(index: number): Promise<void>;
 }

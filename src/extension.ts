@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
 import { Client } from './cli/client.js';
-import type { ExtensionApi, LensTarget, QueryKind, StatusState } from './types';
+import type { ChainNode, ExtensionApi, LensTarget, QueryKind, StatusState } from './types';
 import { ChainTree } from './ui/chain.js';
 import { watchHead } from './ui/git.js';
 import { CallerLenses } from './ui/lens.js';
+import { MapPanel } from './ui/map.js';
 import { noticeBehind } from './ui/notice.js';
 import { Queries } from './ui/query.js';
 import { StatusBar } from './ui/status.js';
@@ -35,6 +36,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     return kind === 'current' || kind === 'behind';
   });
   const chain = new ChainTree(client);
+  const map = new MapPanel(client);
   const tree = new ResultsTree();
   const view = vscode.window.createTreeView('sharedgraph.results', { treeDataProvider: tree });
   const queries = new Queries(client, tree, view);
@@ -45,6 +47,16 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     view,
     lenses,
     chain,
+    map,
+    vscode.commands.registerCommand('sharedgraph.showNeighbourhood', (node?: ChainNode) =>
+      map.around(node, chain.place()),
+    ),
+    vscode.commands.registerCommand('sharedgraph.showPath', (from?: unknown, to?: unknown) =>
+      map.path(
+        typeof from === 'string' ? from : undefined,
+        typeof to === 'string' ? to : undefined,
+      ),
+    ),
     vscode.languages.registerCodeLensProvider({ scheme: 'file' }, lenses),
     vscode.commands.registerCommand('sharedgraph.showChain', () => chain.ask()),
     vscode.commands.registerCommand('sharedgraph.openChain', (target: LensTarget) =>
@@ -78,6 +90,8 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     status: () => status.current(),
     results: () => tree.files(),
     chain: (node) => chain.getChildren(node),
+    map: () => map.page(),
+    openMapNode: (index) => map.open(index),
   };
 }
 

@@ -10,7 +10,16 @@ export async function run(): Promise<void> {
   const api = await extension.activate();
 
   const commands = await vscode.commands.getCommands(true);
-  for (const name of ['callers', 'calls', 'impact', 'refresh', 'showStatus', 'showChain']) {
+  for (const name of [
+    'callers',
+    'calls',
+    'impact',
+    'refresh',
+    'showStatus',
+    'showChain',
+    'showNeighbourhood',
+    'showPath',
+  ]) {
     assert.ok(commands.includes(`sharedgraph.${name}`), name);
   }
 
@@ -35,6 +44,7 @@ export async function run(): Promise<void> {
 
   await chain(api, file);
   await lenses(file);
+  await drawings(api, file);
   console.log('Integration tests passed.');
 }
 
@@ -75,6 +85,38 @@ async function lenses(file: vscode.Uri): Promise<void> {
   }
   assert.deepEqual(titles, ['1 caller', '1 caller']);
   await settings.update('codeLens', false, vscode.ConfigurationTarget.Global);
+}
+
+async function drawings(api: ExtensionApi, file: vscode.Uri): Promise<void> {
+  const editor = await vscode.window.showTextDocument(file);
+  const onGreet = new vscode.Position(0, 10);
+  editor.selection = new vscode.Selection(onGreet, onGreet);
+
+  await vscode.commands.executeCommand('sharedgraph.showNeighbourhood');
+  const around = api.map();
+  assert.ok(around, 'the drawing is open');
+  assert.equal(around.nodes[0]?.label, 'greet');
+  assert.ok(around.nodes[0]?.centre);
+  assert.deepEqual(
+    around.nodes.map((node) => node.label),
+    ['greet', 'main'],
+  );
+
+  await vscode.commands.executeCommand('sharedgraph.showPath', 'main', 'greet');
+  const path = api.map();
+  assert.deepEqual(
+    path?.nodes.map((node) => [node.label, node.level]),
+    [
+      ['main', 0],
+      ['greet', 1],
+    ],
+  );
+  await api.openMapNode(1);
+  assert.equal(vscode.window.activeTextEditor?.selection.active.line, 0);
+  assert.equal(vscode.window.activeTextEditor?.document.uri.fsPath, file.fsPath);
+
+  await vscode.commands.executeCommand('sharedgraph.showPath', 'main', 'absent');
+  assert.deepEqual(api.map()?.nodes, []);
 }
 
 function label(node: ChainNode | undefined): string | undefined {

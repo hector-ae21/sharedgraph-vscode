@@ -23,6 +23,8 @@ Place the cursor on a symbol and use the context menu of the editor or the comma
 | Sharedgraph: What This Calls | The functions it calls |
 | Sharedgraph: Impact of Changing This | Its callers by distance, with those in tests marked |
 | Sharedgraph: Show Call Chain | The chain of callers or callees of the function, one step at a time |
+| Sharedgraph: Show Callers and Callees Graph | A drawing of what surrounds the function |
+| Sharedgraph: Show Path Between Functions | The shortest chain of calls from one function to another |
 | Sharedgraph: Show Graph State | The details behind the status bar item |
 | Sharedgraph: Refresh Graph State | Reads the state again |
 
@@ -40,6 +42,18 @@ polled.
 the next step, switch between callers and callees with the button of the view, and select a line
 to open its file. A function that is already above in the same chain is marked as a cycle and
 does not expand.
+
+## Graph and path
+
+**Show Callers and Callees Graph**, also in the context menu of the call chain view, draws the
+callers and callees of a function, up to two calls in each direction, with at most twelve
+functions in a column and the next step of at most eight of them. Above the drawing it says what
+was left out. **Show Path Between Functions** asks for two functions, written as `name`,
+`Class.name` or `name@file`, and draws the shortest path from the first to the second.
+
+Selecting a function, with the mouse or with Tab and Enter, opens its definition. The same
+functions are listed as text under the drawing. The page uses the colors of your theme and loads
+nothing.
 
 ## Caller counts
 
@@ -74,8 +88,8 @@ language support of the editor reports, up to 200 in a file.
 ## Privacy
 
 The extension has no telemetry and sends nothing over the network by itself. It runs the local
-`sharedgraph` command with read-only commands (`--version`, `status`, `callers`, `calls` and
-`impact`). That command may contact the Git store of your project to read or fetch a graph, as it
+`sharedgraph` command with read-only commands (`--version`, `status`, `callers`, `calls`,
+`impact` and `path`). That command may contact the Git store of your project to read or fetch a graph, as it
 does when you run it in a terminal.
 
 ## License

@@ -78,6 +78,11 @@ export class ChainTree implements vscode.TreeDataProvider<ChainNode>, vscode.Dis
     this.reload();
   }
 
+  /** The folder and root of the chain that is shown. */
+  place(): { cwd: string; root: string } | undefined {
+    return this.start && { cwd: this.start.cwd, root: this.start.root };
+  }
+
   /** Forgets what was asked, so that the chain is read again. */
   reload(): void {
     this.running.abort();
