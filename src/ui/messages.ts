@@ -2,8 +2,7 @@ import * as vscode from 'vscode';
 import { MINIMUM_VERSION } from '../cli/client.js';
 import type { FailureDetail, FailureKind } from '../types';
 
-const INSTALL_PAGE =
-  'https://hector-ae21.github.io/ai_sharedgraph-docs/latest/getting-started/installation/';
+const INSTALL_PAGE = 'https://docs.harrechea.dev/sharedgraph/getting-started/installation/';
 
 /**
  * A failure in the words of the user.
