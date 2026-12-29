@@ -1,0 +1,4 @@
+name: Sharedgraph extension CodeQL configuration
+
+queries:
+  - uses: security-extended

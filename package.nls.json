@@ -1,0 +1,13 @@
+{
+  "extension.description": "See who calls a function and what a change affects, from the code graph of your repository",
+  "capabilities.untrusted": "The extension runs the sharedgraph command installed on this computer on the files of the workspace.",
+  "command.callers": "Who Calls This",
+  "command.calls": "What This Calls",
+  "command.impact": "Impact of Changing This",
+  "command.refresh": "Refresh Graph State",
+  "command.showStatus": "Show Graph State",
+  "view.results": "Results",
+  "view.welcome": "Place the cursor on a symbol and run Who Calls This, What This Calls or Impact of Changing This from the context menu.",
+  "setting.path": "Absolute path of the `sharedgraph` command. Empty to find it on `PATH`. It can only be set for the user or the machine, not by a workspace.",
+  "setting.deep": "Follow calls further than one step in **Who Calls This** and **What This Calls**."
+}

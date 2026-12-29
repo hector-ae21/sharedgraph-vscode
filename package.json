@@ -1,0 +1,185 @@
+{
+  "name": "sharedgraph-vscode",
+  "displayName": "Sharedgraph",
+  "description": "%extension.description%",
+  "version": "0.1.0",
+  "publisher": "hector-ae21",
+  "license": "Apache-2.0",
+  "author": "Hector Arrechea (https://github.com/hector-ae21)",
+  "icon": "media/icon.png",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "code-graph",
+    "call-graph",
+    "callers",
+    "impact",
+    "git"
+  ],
+  "homepage": "https://github.com/hector-ae21/sharedgraph-vscode#readme",
+  "bugs": {
+    "url": "https://github.com/hector-ae21/sharedgraph-vscode/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hector-ae21/sharedgraph-vscode.git"
+  },
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "main": "./dist/extension.js",
+  "l10n": "./l10n",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "%capabilities.untrusted%"
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "sharedgraph.callers",
+        "title": "%command.callers%",
+        "category": "Sharedgraph"
+      },
+      {
+        "command": "sharedgraph.calls",
+        "title": "%command.calls%",
+        "category": "Sharedgraph"
+      },
+      {
+        "command": "sharedgraph.impact",
+        "title": "%command.impact%",
+        "category": "Sharedgraph"
+      },
+      {
+        "command": "sharedgraph.refresh",
+        "title": "%command.refresh%",
+        "category": "Sharedgraph",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "sharedgraph.showStatus",
+        "title": "%command.showStatus%",
+        "category": "Sharedgraph"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "sharedgraph.callers",
+          "when": "resourceScheme == file",
+          "group": "sharedgraph@1"
+        },
+        {
+          "command": "sharedgraph.calls",
+          "when": "resourceScheme == file",
+          "group": "sharedgraph@2"
+        },
+        {
+          "command": "sharedgraph.impact",
+          "when": "resourceScheme == file",
+          "group": "sharedgraph@3"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "sharedgraph",
+          "title": "Sharedgraph",
+          "icon": "$(references)"
+        }
+      ]
+    },
+    "views": {
+      "sharedgraph": [
+        {
+          "id": "sharedgraph.results",
+          "name": "%view.results%"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "sharedgraph.results",
+        "contents": "%view.welcome%"
+      }
+    ],
+    "configuration": {
+      "title": "Sharedgraph",
+      "properties": {
+        "sharedgraph.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "%setting.path%"
+        },
+        "sharedgraph.deep": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "markdownDescription": "%setting.deep%"
+        }
+      }
+    }
+  },
+  "files": [
+    "dist/extension.js",
+    "media/icon.png",
+    "l10n/bundle.l10n.es.json",
+    "package.nls.json",
+    "package.nls.es.json",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "node scripts/build.mjs",
+    "format": "prettier --write src test scripts .github l10n package.json package.nls.json package.nls.es.json tsconfig.json eslint.config.mjs .prettierrc.json",
+    "format:check": "prettier --check src test scripts .github l10n package.json package.nls.json package.nls.es.json tsconfig.json eslint.config.mjs .prettierrc.json",
+    "lint": "eslint src scripts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "compile:test": "node scripts/clean.mjs test && tsc -p tsconfig.json",
+    "test:unit": "npm run compile:test && node --test \".test-build/test/unit/*.test.js\"",
+    "test:integration": "npm run build && npm run compile:test && node .test-build/test/integration/launch.js",
+    "test": "npm run verify",
+    "test:source-policy": "node scripts/verify-source-policy.mjs",
+    "verify:workflows": "node scripts/verify-workflows.mjs",
+    "verify": "npm run format:check && npm run lint && npm run test:source-policy && npm run verify:workflows && npm run typecheck && npm run test:unit && npm run build",
+    "package": "npm run build && vsce package --no-dependencies",
+    "vscode:prepublish": "npm run build"
+  },
+  "devDependencies": {
+    "@microsoft/tsdoc": "^0.17.0",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.105.0",
+    "@typescript-eslint/parser": "^8.79.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-tsdoc": "^0.5.4",
+    "ovsx": "1.5.0",
+    "prettier": "3.10.3",
+    "typescript": "^5.9.3",
+    "yaml": "2.9.1"
+  },
+  "overrides": {
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.8"
+    },
+    "@vscode/vsce": {
+      "minimatch": "^11.0.8"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/hector-ae21/sharedgraph-vscode/security/advisories/new
+    about: Please do not open a public issue for a vulnerability. Use private reporting, or see SECURITY.md.
