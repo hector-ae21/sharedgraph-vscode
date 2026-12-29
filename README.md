@@ -11,7 +11,7 @@ computer.
 
 - VS Code 1.105 or newer.
 - `sharedgraph` 1.0.0 or newer, with the Node.js and Git it needs. See
-  [how to install it](https://hector-ae21.github.io/ai_sharedgraph-docs/latest/getting-started/installation/).
+  [how to install it](https://docs.harrechea.dev/sharedgraph/getting-started/installation/).
 - A repository with a graph, published in its store or built with `sharedgraph build`.
   `sharedgraph status` in the repository says which one it has.
 
