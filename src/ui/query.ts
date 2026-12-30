@@ -4,7 +4,8 @@ import { CommandFailure } from '../cli/failure.js';
 import { fileInside, projectRoot } from '../cli/paths.js';
 import { groupByFile, symbolLabel } from '../cli/results.js';
 import { isSymbol } from '../cli/symbol.js';
-import type { QueryAnswer, QueryKind } from '../types';
+import type { Place, QueryAnswer, QueryKind } from '../types';
+import { placeOf } from './folder.js';
 import { showFailure } from './messages.js';
 import type { ResultsTree } from './tree.js';
 
@@ -26,9 +27,8 @@ export class Queries {
   async ask(kind: QueryKind): Promise<void> {
     const asked = symbolAtCursor();
     if (!asked) return;
-    const { folder, symbol } = asked;
+    const { folder, cwd, symbol } = asked;
     const deep = vscode.workspace.getConfiguration('sharedgraph', folder.uri).get('deep') === true;
-    const cwd = folder.uri.fsPath;
     try {
       const answer = await withProgress(symbol, (signal) =>
         this.client.query(kind, cwd, symbol, deep, signal),
@@ -94,12 +94,12 @@ export async function openLocation(
 /**
  * The symbol under the cursor of a file of the workspace. Says why when there is none.
  *
- * @returns The symbol and the folder of its file.
+ * @returns The symbol and the place of its file.
  */
-export function symbolAtCursor(): { symbol: string; folder: vscode.WorkspaceFolder } | undefined {
+export function symbolAtCursor(): (Place & { symbol: string }) | undefined {
   const editor = vscode.window.activeTextEditor;
-  const folder = editor && vscode.workspace.getWorkspaceFolder(editor.document.uri);
-  if (!editor || folder?.uri.scheme !== 'file') {
+  const place = editor && placeOf(editor.document.uri);
+  if (!editor || !place) {
     void vscode.window.showInformationMessage(
       vscode.l10n.t('Open a file of the workspace and place the cursor on a symbol.'),
     );
@@ -111,7 +111,7 @@ export function symbolAtCursor(): { symbol: string; folder: vscode.WorkspaceFold
     void vscode.window.showInformationMessage(vscode.l10n.t('There is no symbol at the cursor.'));
     return undefined;
   }
-  return { symbol, folder };
+  return { symbol, ...place };
 }
 
 /**

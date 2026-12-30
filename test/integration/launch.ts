@@ -18,6 +18,8 @@ async function main(): Promise<void> {
       join(workspace, 'src', 'app.ts'),
       'function greet() {}\nfunction main() {\n  greet();\n}\n',
     );
+    await mkdir(join(workspace, 'nested', '.git'), { recursive: true });
+    await writeFile(join(workspace, 'nested', 'other.ts'), 'function other() {}\n');
     await writeFile(
       join(user, 'User', 'settings.json'),
       JSON.stringify({ 'sharedgraph.path': fake.script, 'git.enabled': true }),

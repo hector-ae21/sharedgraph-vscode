@@ -1,3 +1,4 @@
+import type { WorkspaceFolder } from 'vscode';
 import type { FailureDetail, FailureKind } from './command.js';
 import type { StatusAnswer } from './answers.js';
 import type { ChainNode } from './chain.js';
@@ -32,6 +33,14 @@ export interface FileGroup {
   file: string;
   /** Its entries, by line. */
   entries: ResultEntry[];
+}
+
+/** Where a question is asked. */
+export interface Place {
+  /** The folder of the workspace, which holds the settings. */
+  folder: WorkspaceFolder;
+  /** The directory the command runs in: a repository, or else the folder. */
+  cwd: string;
 }
 
 /** What the status bar item shows. */

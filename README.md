@@ -51,7 +51,8 @@ terminal writes the command there and does not run it: you press Enter.
     The second line prints the version. If VS Code was open, restart it so that it sees a new
     `PATH`.
 
-3. **Open your repository** in VS Code. It needs at least one commit and an `origin` remote.
+3. **Open your repository** in VS Code, or a folder that holds several and then a file of the one
+   you want to ask about. It needs at least one commit and an `origin` remote.
 
 4. **Get its graph.** If your team already shares one:
 
@@ -131,7 +132,9 @@ loads nothing.
 ### Is the graph current?
 
 The status bar says so. **Sharedgraph: Show Graph State**, or a click on the item, shows the
-details and the buttons that apply. **Sharedgraph: Refresh Graph State** reads it again.
+details and the buttons that apply. **Sharedgraph: Refresh Graph State** reads it again. When the
+repository is not the open folder itself, the item ends with its name, such as
+`Sharedgraph: up to date (octoform)`.
 
 ## How to read the results
 
@@ -152,7 +155,7 @@ scheduled job do it: see
 [Keep graphs up to date](https://docs.harrechea.dev/sharedgraph/guides/keep-graphs-up-to-date/).
 
 The status bar reads the state again when the branch or the commit of `HEAD` changes (through the
-built-in Git extension), when you move to a file of another workspace folder, when a command ends
+built-in Git extension), when you move to a file of another repository, when a command ends
 in a terminal the extension opened, and on request. While something is still missing, it also reads
 it when you return to the window. It is not polled. When the graph is behind `HEAD`, a notice says
 so once for each commit.
@@ -185,7 +188,7 @@ Callers in tests are not counted, as in **Who Calls This Function**.
 | What you see | Fix |
 | --- | --- |
 | `Sharedgraph: set up`, or that the command was not found | Install the command (step 2) and restart VS Code, or set `sharedgraph.path` |
-| `Sharedgraph: set up` with the command installed | Open a folder that is a Git repository with a commit and an `origin` remote |
+| `Sharedgraph: set up` with the command installed | Open a file of the repository you want to ask about. It needs a commit and an `origin` remote |
 | `Sharedgraph: command too old` | Run `npm install --global sharedgraph`, or update the way you installed it |
 | `Sharedgraph: no graph` | `sharedgraph pull`, or `sharedgraph build` |
 | `sharedgraph build` says the engine was not found | Install graphify (step 4), or set `engines.graphify` in [`config.yml`](https://docs.harrechea.dev/sharedgraph/reference/configuration/) |
@@ -204,8 +207,8 @@ Callers in tests are not counted, as in **Who Calls This Function**.
 - A function written as an arrow function or a function expression assigned to a variable has no
   caller count in TypeScript. Use **Who Calls This Function** or **Show Call Chain** on its name.
 - Results only open files inside the folders of the workspace.
-- In a workspace with several folders, the folder of the active file is the one asked about, by
-  the status bar and by the path.
+- The project asked about is the Git repository that holds the active file, looked for up to the
+  folder of the workspace. Without an active file it is the last one. Terminals open there.
 - The extension is disabled in untrusted and virtual workspaces.
 
 ## Languages

@@ -7,6 +7,14 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-30
+
+### Added
+
+- A folder that holds several repositories works: the project asked about is the repository of the
+  active file, by the status bar, the commands, the caller counts and the terminal.
+- The status bar item ends with the name of the repository when it is not the open folder.
+
 ## [1.1.0] - 2026-12-30
 
 ### Added

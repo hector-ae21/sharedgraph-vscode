@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
@@ -16,6 +17,23 @@ export async function projectRoot(folder: string): Promise<string> {
     );
     if (found) return current;
     if (dirname(current) === current) return folder;
+  }
+}
+
+/**
+ * The closest Git working tree from a directory up to another one, both included.
+ * A `.git` entry may be a directory or, in worktrees and submodules, a file.
+ *
+ * @param directory - Where the search starts, an absolute path.
+ * @param top - Where it stops; nothing above it is looked at.
+ * @returns The directory that holds `.git`, or `null` when there is none.
+ */
+export function repositoryWithin(directory: string, top: string): string | null {
+  for (let current = directory; ; current = dirname(current)) {
+    const inside = relative(top, current);
+    if (inside === '..' || inside.startsWith(`..${sep}`) || isAbsolute(inside)) return null;
+    if (existsSync(join(current, '.git'))) return inside ? current : top;
+    if (!inside || dirname(current) === current) return null;
   }
 }
 

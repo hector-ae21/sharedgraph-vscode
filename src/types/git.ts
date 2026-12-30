@@ -11,6 +11,7 @@ export interface GitApi {
 
 /** One repository and its changes. */
 export interface GitRepository {
+  readonly rootUri: { readonly fsPath: string };
   readonly state: {
     readonly HEAD: { readonly name?: string; readonly commit?: string } | undefined;
     onDidChange(listener: () => void): { dispose(): void };

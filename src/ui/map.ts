@@ -8,7 +8,7 @@ import { renderPage } from '../cli/page.js';
 import { projectRoot } from '../cli/paths.js';
 import { symbolLabel } from '../cli/results.js';
 import type { CallMap, ChainNode, LeftOut, Page, PathAnswer, SymbolRef } from '../types';
-import { activeFolder } from './folder.js';
+import { activePlace } from './folder.js';
 import { shown as translated } from './label.js';
 import { showFailure } from './messages.js';
 import { openLocation, pickTarget, symbolAtCursor, tellNotFound, withProgress } from './query.js';
@@ -50,8 +50,7 @@ export class MapPanel implements vscode.Disposable {
     }
     const asked = symbolAtCursor();
     if (!asked) return;
-    const { folder, symbol } = asked;
-    const cwd = folder.uri.fsPath;
+    const { cwd, symbol } = asked;
     await this.run(symbol, async (signal) => {
       const answer = await this.client.query('callers', cwd, symbol, false, signal);
       if (!answer.found) {
@@ -72,8 +71,8 @@ export class MapPanel implements vscode.Disposable {
    * @param to - End, written the same way.
    */
   async path(from?: string, to?: string): Promise<void> {
-    const folder = activeFolder();
-    if (!folder) return;
+    const place = activePlace();
+    if (!place) return;
     const editor = vscode.window.activeTextEditor;
     const range = editor?.document.getWordRangeAtPosition(editor.selection.active);
     const word = range ? editor?.document.getText(range) : undefined;
@@ -81,7 +80,7 @@ export class MapPanel implements vscode.Disposable {
     if (!start) return;
     const end = to ?? (await askName(vscode.l10n.t('Path to which function?')));
     if (!end) return;
-    const cwd = folder.uri.fsPath;
+    const { cwd } = place;
     const title = vscode.l10n.t('Path from {0} to {1}', start, end);
     await this.run(start, async (signal) => {
       const answer = await this.client.path(cwd, start, end, signal);

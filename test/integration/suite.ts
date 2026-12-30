@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import * as vscode from 'vscode';
 import type { ChainNode, ExtensionApi } from '../../src/types';
 
@@ -53,6 +53,7 @@ export async function run(): Promise<void> {
   await chain(api, file);
   await lenses(api, file);
   await drawings(api, file);
+  await repositories(api, file);
   console.log('Integration tests passed.');
 }
 
@@ -145,6 +146,37 @@ async function drawings(api: ExtensionApi, file: vscode.Uri): Promise<void> {
 
   await vscode.commands.executeCommand('sharedgraph.showPath', 'main', 'absent');
   assert.deepEqual(api.map()?.nodes, []);
+}
+
+async function repositories(api: ExtensionApi, file: vscode.Uri): Promise<void> {
+  const nested = vscode.Uri.joinPath(file, '..', '..', 'nested', 'other.ts');
+  await vscode.window.showTextDocument(nested);
+  await asked(api, 'nested');
+
+  await vscode.commands.executeCommand('sharedgraph.buildGraph');
+  const terminal = vscode.window.terminals.find((found) => found.name === 'Sharedgraph');
+  assert.ok(terminal, 'the terminal is open');
+  const { cwd } = terminal.creationOptions as vscode.TerminalOptions;
+  assert.equal(basename(String(cwd)), 'nested');
+  terminal.dispose();
+
+  await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+  await vscode.commands.executeCommand('sharedgraph.refresh');
+  await asked(api, 'nested');
+
+  await vscode.window.showTextDocument(file);
+  await asked(api, 'workspace');
+}
+
+async function asked(api: ExtensionApi, repository: string): Promise<void> {
+  let project: string | undefined;
+  for (let tries = 0; tries < 60; tries++) {
+    const state = api.status();
+    project = state && state.kind !== 'failed' ? state.answer.project : undefined;
+    if (project === `github.com/example/${repository}`) return;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  assert.equal(project, `github.com/example/${repository}`);
 }
 
 function label(node: ChainNode | undefined): string | undefined {

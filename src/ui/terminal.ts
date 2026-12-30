@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { activeFolder } from './folder.js';
+import { activePlace } from './folder.js';
 
 /**
  * Terminals where a command is left written for the person to run. The extension
@@ -25,15 +25,15 @@ export class Terminals implements vscode.Disposable {
   }
 
   /**
-   * Opens a terminal in the folder of the workspace with a command written in it.
+   * Opens a terminal in the repository that is asked about with a command written in it.
    *
    * @param command - The command.
    */
   write(command: string): void {
-    const folder = activeFolder();
+    const place = activePlace();
     const terminal = vscode.window.createTerminal({
       name: 'Sharedgraph',
-      ...(folder ? { cwd: folder.uri } : {}),
+      ...(place ? { cwd: place.cwd } : {}),
     });
     this.opened.add(terminal);
     terminal.show();
