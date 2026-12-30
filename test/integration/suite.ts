@@ -19,6 +19,11 @@ export async function run(): Promise<void> {
     'showChain',
     'showNeighbourhood',
     'showPath',
+    'getStarted',
+    'installCommand',
+    'pullGraph',
+    'buildGraph',
+    'openInstallationPage',
   ]) {
     assert.ok(commands.includes(`sharedgraph.${name}`), name);
   }
@@ -26,6 +31,9 @@ export async function run(): Promise<void> {
   await vscode.commands.executeCommand('sharedgraph.refresh');
   const state = api.status();
   assert.equal(state?.kind, 'behind', JSON.stringify(state));
+  assert.equal(api.setup(), 'ready');
+
+  await start();
 
   const folder = vscode.workspace.workspaceFolders?.[0];
   assert.ok(folder);
@@ -46,6 +54,16 @@ export async function run(): Promise<void> {
   await lenses(api, file);
   await drawings(api, file);
   console.log('Integration tests passed.');
+}
+
+async function start(): Promise<void> {
+  await vscode.commands.executeCommand('sharedgraph.getStarted');
+  const before = vscode.window.terminals.length;
+  await vscode.commands.executeCommand('sharedgraph.buildGraph');
+  assert.equal(vscode.window.terminals.length, before + 1);
+  const terminal = vscode.window.terminals.find((found) => found.name === 'Sharedgraph');
+  assert.ok(terminal, 'the terminal is open');
+  terminal.dispose();
 }
 
 async function chain(api: ExtensionApi, file: vscode.Uri): Promise<void> {

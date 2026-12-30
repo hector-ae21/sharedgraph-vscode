@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Consolas, Menlo, monospace" font-size="15">
+  <rect width="480" height="270" rx="12" fill="#1e1e1e"/>
+  <text x="30" y="60" fill="#d4d4d4">function cartTotal(items) {</text>
+  <rect x="110" y="80" width="340" height="150" rx="6" fill="#252526" stroke="#3c3c3c"/>
+  <rect x="114" y="92" width="332" height="30" rx="4" fill="#04395e"/>
+  <text x="126" y="112" fill="#d4d4d4">Sharedgraph: Who Calls This Function</text>
+  <text x="126" y="146" fill="#d4d4d4">Sharedgraph: What This Function Calls</text>
+  <text x="126" y="180" fill="#d4d4d4">Sharedgraph: Show Call Chain</text>
+  <text x="126" y="214" fill="#d4d4d4">Sharedgraph: Draw Callers and Callees</text>
+</svg>

@@ -66,11 +66,47 @@ describe('texts', () => {
     assert.deepEqual(literal, []);
   });
 
+  it('starts every command title with the name, without a category', async () => {
+    const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as {
+      contributes: { commands: { title: string; category?: string }[] };
+    };
+    for (const file of ['package.nls.json', 'package.nls.es.json']) {
+      const texts = await json(file);
+      for (const { title, category } of manifest.contributes.commands) {
+        assert.equal(category, undefined, title);
+        assert.match(texts[title.slice(1, -1)] ?? '', /^Sharedgraph: /, `${file} ${title}`);
+      }
+    }
+  });
+
+  it('links only to commands that exist and ships the pictures of the walkthrough', async () => {
+    const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as {
+      contributes: {
+        commands: { command: string }[];
+        walkthroughs: { steps: { media: { svg: string } }[] }[];
+      };
+      files: string[];
+    };
+    const known = new Set(manifest.contributes.commands.map((found) => found.command));
+    for (const file of ['package.nls.json', 'package.nls.es.json']) {
+      for (const text of Object.values(await json(file))) {
+        for (const [, command] of text.matchAll(/\(command:(sharedgraph\.\w+)\)/g)) {
+          assert.ok(known.has(command as string), `${file} ${command}`);
+        }
+      }
+    }
+    assert.ok(manifest.files.includes('media/walkthrough/*.svg'));
+    for (const walkthrough of manifest.contributes.walkthroughs) {
+      for (const step of walkthrough.steps) await readFile(join(root, step.media.svg));
+    }
+  });
+
   it('has the same keys in both package files, all of them used', async () => {
     const english = await json('package.nls.json');
     const spanish = await json('package.nls.es.json');
     const manifest = await readFile(join(root, 'package.json'), 'utf8');
-    const used = [...manifest.matchAll(/"%([a-zA-Z.]+)%"/g)].map((match) => match[1]);
+    const found = [...manifest.matchAll(/"%([a-zA-Z.]+)%"/g)].map((match) => match[1]);
+    const used = [...new Set(found)];
     assert.deepEqual(Object.keys(english).sort(), [...used].sort());
     assert.deepEqual(Object.keys(spanish).sort(), [...used].sort());
   });

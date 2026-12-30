@@ -2,7 +2,7 @@
   "name": "sharedgraph-vscode",
   "displayName": "Sharedgraph",
   "description": "%extension.description%",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publisher": "hector-ae21",
   "license": "Apache-2.0",
   "author": "Hector Arrechea (https://github.com/hector-ae21)",
@@ -47,56 +47,66 @@
     "commands": [
       {
         "command": "sharedgraph.callers",
-        "title": "%command.callers%",
-        "category": "Sharedgraph"
+        "title": "%command.callers%"
       },
       {
         "command": "sharedgraph.calls",
-        "title": "%command.calls%",
-        "category": "Sharedgraph"
+        "title": "%command.calls%"
       },
       {
         "command": "sharedgraph.impact",
-        "title": "%command.impact%",
-        "category": "Sharedgraph"
+        "title": "%command.impact%"
       },
       {
         "command": "sharedgraph.showChain",
-        "title": "%command.showChain%",
-        "category": "Sharedgraph"
+        "title": "%command.showChain%"
       },
       {
         "command": "sharedgraph.chainCallers",
         "title": "%command.chainCallers%",
-        "category": "Sharedgraph",
         "icon": "$(call-incoming)"
       },
       {
         "command": "sharedgraph.chainCalls",
         "title": "%command.chainCalls%",
-        "category": "Sharedgraph",
         "icon": "$(call-outgoing)"
       },
       {
         "command": "sharedgraph.showNeighbourhood",
-        "title": "%command.showNeighbourhood%",
-        "category": "Sharedgraph"
+        "title": "%command.showNeighbourhood%"
       },
       {
         "command": "sharedgraph.showPath",
-        "title": "%command.showPath%",
-        "category": "Sharedgraph"
+        "title": "%command.showPath%"
       },
       {
         "command": "sharedgraph.refresh",
         "title": "%command.refresh%",
-        "category": "Sharedgraph",
         "icon": "$(refresh)"
       },
       {
         "command": "sharedgraph.showStatus",
-        "title": "%command.showStatus%",
-        "category": "Sharedgraph"
+        "title": "%command.showStatus%"
+      },
+      {
+        "command": "sharedgraph.getStarted",
+        "title": "%command.getStarted%"
+      },
+      {
+        "command": "sharedgraph.installCommand",
+        "title": "%command.installCommand%"
+      },
+      {
+        "command": "sharedgraph.pullGraph",
+        "title": "%command.pullGraph%"
+      },
+      {
+        "command": "sharedgraph.buildGraph",
+        "title": "%command.buildGraph%"
+      },
+      {
+        "command": "sharedgraph.openInstallationPage",
+        "title": "%command.openInstallationPage%"
       }
     ],
     "menus": {
@@ -180,11 +190,63 @@
     "viewsWelcome": [
       {
         "view": "sharedgraph.results",
-        "contents": "%view.welcome%"
+        "contents": "%welcome.missing%",
+        "when": "sharedgraph.state == missing"
+      },
+      {
+        "view": "sharedgraph.results",
+        "contents": "%welcome.outdated%",
+        "when": "sharedgraph.state == outdated"
+      },
+      {
+        "view": "sharedgraph.results",
+        "contents": "%welcome.noRepository%",
+        "when": "sharedgraph.state == noRepository"
+      },
+      {
+        "view": "sharedgraph.results",
+        "contents": "%welcome.noGraph%",
+        "when": "sharedgraph.state == noGraph"
+      },
+      {
+        "view": "sharedgraph.results",
+        "contents": "%welcome.failed%",
+        "when": "sharedgraph.state == failed"
+      },
+      {
+        "view": "sharedgraph.results",
+        "contents": "%view.welcome%",
+        "when": "sharedgraph.state == ready"
       },
       {
         "view": "sharedgraph.chain",
-        "contents": "%view.chainWelcome%"
+        "contents": "%welcome.missing%",
+        "when": "sharedgraph.state == missing"
+      },
+      {
+        "view": "sharedgraph.chain",
+        "contents": "%welcome.outdated%",
+        "when": "sharedgraph.state == outdated"
+      },
+      {
+        "view": "sharedgraph.chain",
+        "contents": "%welcome.noRepository%",
+        "when": "sharedgraph.state == noRepository"
+      },
+      {
+        "view": "sharedgraph.chain",
+        "contents": "%welcome.noGraph%",
+        "when": "sharedgraph.state == noGraph"
+      },
+      {
+        "view": "sharedgraph.chain",
+        "contents": "%welcome.failed%",
+        "when": "sharedgraph.state == failed"
+      },
+      {
+        "view": "sharedgraph.chain",
+        "contents": "%view.chainWelcome%",
+        "when": "sharedgraph.state == ready"
       }
     ],
     "configuration": {
@@ -215,11 +277,93 @@
           "markdownDescription": "%setting.notifyBehind%"
         }
       }
-    }
+    },
+    "walkthroughs": [
+      {
+        "id": "sharedgraph.start",
+        "title": "%walkthrough.title%",
+        "description": "%walkthrough.description%",
+        "steps": [
+          {
+            "id": "map",
+            "title": "%walkthrough.map.title%",
+            "description": "%walkthrough.map.description%",
+            "media": {
+              "svg": "media/walkthrough/map.svg",
+              "altText": "%walkthrough.map.alt%"
+            },
+            "completionEvents": [
+              "onStepSelected"
+            ]
+          },
+          {
+            "id": "install",
+            "title": "%walkthrough.install.title%",
+            "description": "%walkthrough.install.description%",
+            "media": {
+              "svg": "media/walkthrough/install.svg",
+              "altText": "%walkthrough.install.alt%"
+            },
+            "completionEvents": [
+              "onContext:sharedgraph.done.command"
+            ]
+          },
+          {
+            "id": "repository",
+            "title": "%walkthrough.repository.title%",
+            "description": "%walkthrough.repository.description%",
+            "media": {
+              "svg": "media/walkthrough/repository.svg",
+              "altText": "%walkthrough.repository.alt%"
+            },
+            "completionEvents": [
+              "onContext:sharedgraph.done.repository"
+            ]
+          },
+          {
+            "id": "graph",
+            "title": "%walkthrough.graph.title%",
+            "description": "%walkthrough.graph.description%",
+            "media": {
+              "svg": "media/walkthrough/graph.svg",
+              "altText": "%walkthrough.graph.alt%"
+            },
+            "completionEvents": [
+              "onContext:sharedgraph.done.graph"
+            ]
+          },
+          {
+            "id": "ask",
+            "title": "%walkthrough.ask.title%",
+            "description": "%walkthrough.ask.description%",
+            "media": {
+              "svg": "media/walkthrough/ask.svg",
+              "altText": "%walkthrough.ask.alt%"
+            },
+            "completionEvents": [
+              "onCommand:sharedgraph.callers"
+            ]
+          },
+          {
+            "id": "state",
+            "title": "%walkthrough.state.title%",
+            "description": "%walkthrough.state.description%",
+            "media": {
+              "svg": "media/walkthrough/state.svg",
+              "altText": "%walkthrough.state.alt%"
+            },
+            "completionEvents": [
+              "onCommand:sharedgraph.showStatus"
+            ]
+          }
+        ]
+      }
+    ]
   },
   "files": [
     "dist/extension.js",
     "media/icon.png",
+    "media/walkthrough/*.svg",
     "l10n/bundle.l10n.es.json",
     "package.nls.json",
     "package.nls.es.json",

@@ -39,10 +39,33 @@ export type StatusState =
   | { kind: 'current' | 'behind' | 'none'; answer: StatusAnswer }
   | { kind: 'failed'; failure: FailureKind; message: string; detail: FailureDetail };
 
+/** How far the person is from being able to ask, for the welcome views. */
+export type SetupState = 'missing' | 'outdated' | 'noRepository' | 'noGraph' | 'ready' | 'failed';
+
+/** Which steps of the walkthrough the state shows as done. */
+export interface DoneSteps {
+  /** The command is installed and recent enough. */
+  command: boolean;
+  /** The open folder is a project. */
+  repository: boolean;
+  /** The project has a graph. */
+  graph: boolean;
+}
+
+/** A button that runs a command. */
+export interface Action {
+  /** Text of the button. */
+  label: string;
+  /** Command it runs. */
+  command: string;
+}
+
 /** What the extension gives to whoever activates it. */
 export interface ExtensionApi {
   /** The last state of the status bar item. */
   status(): StatusState | undefined;
+  /** The state the welcome views and the walkthrough follow. */
+  setup(): SetupState;
   /** The files of the results view. */
   results(): readonly FileGroup[];
   /** The lines of the call chain view below a line, or the first one. */

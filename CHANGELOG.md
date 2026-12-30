@@ -7,6 +7,22 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-30
+
+### Added
+
+- **Sharedgraph: Get Started**, a walkthrough from a fresh installation to the first answer.
+- Buttons in the views, the state dialog and the failure notices that write the command to
+  install, pull or build in a terminal, without running it.
+- Animated examples of each command in the documentation.
+
+### Changed
+
+- Every command, and the call chain view, starts with `Sharedgraph:`, so that the context menu says
+  where each entry comes from. Several commands have clearer names.
+- The status bar item starts with `Sharedgraph`.
+- The documentation is reorganised around what you need, the first steps and what can go wrong.
+
 ## [1.0.1] - 2026-12-29
 
 ### Changed

@@ -6,7 +6,7 @@ import { projectRoot } from '../cli/paths.js';
 import { symbolLabel } from '../cli/results.js';
 import type { ChainDirection, ChainExpansion, ChainNode, SymbolRef } from '../types';
 import { shown } from './label.js';
-import { describeFailure } from './messages.js';
+import { describeFailure, showFailure } from './messages.js';
 import { pickTarget, symbolAtCursor, tellNotFound, withProgress } from './query.js';
 
 interface Start {
@@ -50,9 +50,7 @@ export class ChainTree implements vscode.TreeDataProvider<ChainNode>, vscode.Dis
       if (target) await this.show(cwd, target);
     } catch (error) {
       if (!(error instanceof CommandFailure)) throw error;
-      void vscode.window.showWarningMessage(
-        describeFailure(error.kind, error.message, error.detail),
-      );
+      showFailure(error.kind, error.message, error.detail);
     }
   }
 
