@@ -34,8 +34,7 @@ export class ChainTree implements vscode.TreeDataProvider<ChainNode>, vscode.Dis
   async ask(): Promise<void> {
     const asked = symbolAtCursor();
     if (!asked) return;
-    const { folder, symbol } = asked;
-    const cwd = folder.uri.fsPath;
+    const { cwd, symbol } = asked;
     try {
       const answer = await withProgress(symbol, (signal) =>
         this.client.query('callers', cwd, symbol, false, signal),

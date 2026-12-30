@@ -11,7 +11,7 @@ const graph = { commit: 'a'.repeat(40), behind: 2, changedFiles: 0 };
 if (args[0] === '--version') process.stdout.write(version + '\\n');
 else if (args[0] === 'status') {
   print({
-    project: { key: 'github.com/example/project' },
+    project: { key: 'github.com/example/' + require('node:path').basename(process.cwd()) },
     head: 'b'.repeat(40),
     graph: { ...graph, branch: 'main', builtAt: '2026-01-01T00:00:00.000Z',
       counts: { nodes: 3, edges: 2 }, outdated: true },

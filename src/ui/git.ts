@@ -1,5 +1,16 @@
 import * as vscode from 'vscode';
-import type { GitExtension, GitRepository } from '../types';
+import type { GitApi, GitExtension, GitRepository } from '../types';
+
+let api: GitApi | undefined;
+
+/**
+ * The repositories the built-in Git extension has open.
+ *
+ * @returns Their roots, none while that extension is not available.
+ */
+export function openRepositories(): string[] {
+  return api?.repositories.map((repository) => repository.rootUri.fsPath) ?? [];
+}
 
 /**
  * Calls back when the branch or the commit of `HEAD` of an open repository
@@ -7,16 +18,18 @@ import type { GitExtension, GitRepository } from '../types';
  * nothing is watched when that extension is disabled.
  *
  * @param changed - What to do.
+ * @param opened - Called when the open repositories become known or grow.
  * @param subscriptions - Where to leave the listeners.
  */
 export async function watchHead(
   changed: () => void,
+  opened: () => void,
   subscriptions: vscode.Disposable[],
 ): Promise<void> {
   const extension = vscode.extensions.getExtension<GitExtension>('vscode.git');
   if (!extension) return;
   const exported = await extension.activate();
-  const api = exported.getAPI(1);
+  api = exported.getAPI(1);
   const follow = (repository: GitRepository): void => {
     const head = (): string =>
       `${repository.state.HEAD?.name ?? ''}@${repository.state.HEAD?.commit ?? ''}`;
@@ -31,5 +44,11 @@ export async function watchHead(
     );
   };
   api.repositories.forEach(follow);
-  subscriptions.push(api.onDidOpenRepository(follow));
+  subscriptions.push(
+    api.onDidOpenRepository((repository) => {
+      follow(repository);
+      opened();
+    }),
+  );
+  opened();
 }

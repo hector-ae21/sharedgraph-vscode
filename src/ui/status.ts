@@ -1,24 +1,27 @@
+import { basename } from 'node:path';
 import * as vscode from 'vscode';
 import type { Client } from '../cli/client.js';
 import { failedState, setupOf, stateOf } from '../cli/state.js';
 import type { Action, StatusState } from '../types';
-import { activeFolder } from './folder.js';
+import { activePlace } from './folder.js';
 import { describeFailure, failureActions, graphActions } from './messages.js';
 
-/** The status bar item with the state of the graph of the active folder. */
+/** The status bar item with the state of the graph of the active repository. */
 export class StatusBar implements vscode.Disposable {
   private readonly item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
   private state: StatusState | undefined;
-  private folder: string | undefined;
+  private cwd: string | undefined;
+  private stateCwd: string | undefined;
   private running: AbortController | undefined;
 
   /**
    * @param client - Asks the command.
-   * @param read - Called with each state that is read, or `undefined` without a folder.
+   * @param read - Called with each state that is read and the directory it is
+   * about, or with `undefined` without a folder.
    */
   constructor(
     private readonly client: Client,
-    private readonly read: (state: StatusState | undefined) => void = () => {},
+    private readonly read: (state: StatusState | undefined, cwd?: string) => void = () => {},
   ) {
     this.item.command = 'sharedgraph.showStatus';
     this.item.name = 'Sharedgraph';
@@ -29,15 +32,26 @@ export class StatusBar implements vscode.Disposable {
     return this.state;
   }
 
+  /**
+   * The last state that was read, only when it is about a directory.
+   *
+   * @param cwd - The directory.
+   */
+  currentFor(cwd: string): StatusState | undefined {
+    return this.stateCwd === cwd ? this.state : undefined;
+  }
+
   /** Reads the state again, stopping a reading that is under way. */
   async refresh(): Promise<void> {
     this.running?.abort();
     const running = new AbortController();
     this.running = running;
-    const folder = activeFolder()?.uri.fsPath;
-    this.folder = folder;
-    if (!folder) {
+    const place = activePlace();
+    const cwd = place?.cwd;
+    this.cwd = cwd;
+    if (!place || !cwd) {
       this.state = undefined;
+      this.stateCwd = undefined;
       this.item.hide();
       this.read(undefined);
       return;
@@ -47,20 +61,22 @@ export class StatusBar implements vscode.Disposable {
     this.item.show();
     let state: StatusState;
     try {
-      state = stateOf(await this.client.status(folder, running.signal));
+      state = stateOf(await this.client.status(cwd, running.signal));
     } catch (error) {
       state = failedState(error);
     }
     if (running.signal.aborted) return;
     this.state = state;
-    this.item.text = text(state);
+    this.stateCwd = cwd;
+    const nested = cwd !== place.folder.uri.fsPath;
+    this.item.text = nested ? `${text(state)} (${basename(cwd)})` : text(state);
     this.item.tooltip = details(state).join('\n');
-    this.read(state);
+    this.read(state, cwd);
   }
 
-  /** Reads the state again only when the active file moved to another folder. */
+  /** Reads the state again only when the place to ask moved to another directory. */
   async followFolder(): Promise<void> {
-    if (activeFolder()?.uri.fsPath !== this.folder) await this.refresh();
+    if (activePlace()?.cwd !== this.cwd) await this.refresh();
   }
 
   /** Shows the details of the state, with the actions that apply. */

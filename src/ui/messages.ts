@@ -42,7 +42,10 @@ export function describeFailure(kind: FailureKind, message: string, detail: Fail
         return vscode.l10n.t('There is no graph for this project. {0}', detail.hint ?? '');
       }
       if (detail.code === 'project.unknown') {
-        return vscode.l10n.t('This folder is not a project that Sharedgraph knows. {0}', message);
+        return vscode.l10n.t(
+          'Not a project that Sharedgraph knows: open a file of the repository you want to ask about. {0}',
+          message,
+        );
       }
       return [message, detail.hint].filter(Boolean).join(' ');
   }

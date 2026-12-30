@@ -6,6 +6,7 @@ import { CommandFailure } from '../cli/failure.js';
 import { limiter } from '../cli/limit.js';
 import { projectRoot } from '../cli/paths.js';
 import type { LensTarget } from '../types';
+import { placeOf } from './folder.js';
 
 const AT_ONCE = 2;
 const MOST_PER_FILE = 200;
@@ -40,11 +41,11 @@ export class CallerLenses implements vscode.CodeLensProvider, vscode.Disposable 
 
   /**
    * @param client - Asks the command.
-   * @param available - Whether there is a graph to ask.
+   * @param available - Whether there is a graph to ask in a directory.
    */
   constructor(
     private readonly client: Client,
-    private readonly available: () => boolean,
+    private readonly available: (cwd: string) => boolean,
   ) {}
 
   /** Forgets every number and draws the lenses again. */
@@ -53,23 +54,28 @@ export class CallerLenses implements vscode.CodeLensProvider, vscode.Disposable 
     this.changed.fire();
   }
 
+  /** Draws the lenses again, keeping the numbers. */
+  redraw(): void {
+    this.changed.fire();
+  }
+
   async provideCodeLenses(document: vscode.TextDocument): Promise<vscode.CodeLens[]> {
-    const folder = vscode.workspace.getWorkspaceFolder(document.uri);
+    const place = placeOf(document.uri);
     const enabled =
       vscode.workspace.getConfiguration('sharedgraph', document.uri).get('codeLens') === true;
-    if (!enabled || folder?.uri.scheme !== 'file' || !this.available()) return [];
+    if (!enabled || !place || !this.available(place.cwd)) return [];
     const symbols = await vscode.commands.executeCommand<vscode.DocumentSymbol[] | undefined>(
       'vscode.executeDocumentSymbolProvider',
       document.uri,
     );
-    const root = await projectRoot(folder.uri.fsPath);
+    const root = await projectRoot(place.cwd);
     const file = relative(root, document.uri.fsPath).split(sep).join('/');
     return functions(symbols ?? [], null)
       .slice(0, MOST_PER_FILE)
       .map(
         ({ symbol, owner, name }) =>
           new Lens(symbol.selectionRange, {
-            cwd: folder.uri.fsPath,
+            cwd: place.cwd,
             file,
             owner,
             name,

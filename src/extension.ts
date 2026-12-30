@@ -32,22 +32,27 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
   const client = new Client(
     () => vscode.workspace.getConfiguration('sharedgraph').get<string>('path') ?? '',
   );
-  let graph = '';
+  const graphs = new Map<string, string>();
   let setup: SetupState | undefined;
   const steps = new WalkthroughSteps();
-  const status: StatusBar = new StatusBar(client, (state) => {
+  const status: StatusBar = new StatusBar(client, (state, cwd) => {
     setup = setupOf(state);
     void vscode.commands.executeCommand('setContext', 'sharedgraph.state', setup);
     steps.update(state && setup);
     noticeBehind(state, context.workspaceState);
+    if (!cwd) return;
+    const before = graphs.get(cwd);
     const now = graphKey(state);
-    if (now === graph) return;
-    graph = now;
+    graphs.set(cwd, now);
+    if (before === undefined || before === now) {
+      lenses.redraw();
+      return;
+    }
     lenses.clear();
     chain.reload();
   });
-  const lenses = new CallerLenses(client, () => {
-    const kind = status.current()?.kind;
+  const lenses = new CallerLenses(client, (cwd) => {
+    const kind = status.currentFor(cwd)?.kind;
     return kind === 'current' || kind === 'behind';
   });
   const chain = new ChainTree(client);
@@ -103,7 +108,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
       if (event.affectsConfiguration('sharedgraph.codeLens')) lenses.clear();
     }),
   );
-  void watchHead(refresh, context.subscriptions);
+  void watchHead(refresh, () => void status.followFolder(), context.subscriptions);
   refresh();
 
   return {

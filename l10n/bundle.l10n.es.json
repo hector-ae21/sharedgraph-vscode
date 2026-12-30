@@ -9,7 +9,7 @@
   "The answer of the sharedgraph command could not be read.": "No se ha podido leer la respuesta del comando sharedgraph.",
   "The sharedgraph command could not be started: {0}": "No se ha podido iniciar el comando sharedgraph: {0}",
   "There is no graph for this project. {0}": "No hay grafo para este proyecto. {0}",
-  "This folder is not a project that Sharedgraph knows. {0}": "Esta carpeta no es un proyecto que Sharedgraph reconozca. {0}",
+  "Not a project that Sharedgraph knows: open a file of the repository you want to ask about. {0}": "No es un proyecto que Sharedgraph reconozca: abra un fichero del repositorio que quiera consultar. {0}",
   "Reading the state of the graph": "Leyendo el estado del grafo",
   "Open a folder to see the state of its graph.": "Abra una carpeta para ver el estado de su grafo.",
   "Refresh": "Actualizar",
