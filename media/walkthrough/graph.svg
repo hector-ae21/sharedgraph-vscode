@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Consolas, Menlo, monospace" font-size="15">
+  <rect width="480" height="270" rx="12" fill="#1e1e1e"/>
+  <rect x="30" y="60" width="190" height="36" rx="6" fill="#252526" stroke="#89d185"/>
+  <text x="125" y="83" fill="#d4d4d4" text-anchor="middle">sharedgraph pull</text>
+  <rect x="260" y="60" width="190" height="36" rx="6" fill="#252526" stroke="#4fc1ff"/>
+  <text x="355" y="83" fill="#d4d4d4" text-anchor="middle">sharedgraph build</text>
+  <text x="60" y="124" fill="#808080">shared by your team</text>
+  <text x="285" y="124" fill="#808080">needs graphify</text>
+  <path d="M125 135 L240 190" stroke="#808080" stroke-width="2" fill="none"/>
+  <path d="M355 135 L240 190" stroke="#808080" stroke-width="2" fill="none"/>
+  <rect x="180" y="190" width="120" height="36" rx="6" fill="#252526" stroke="#cca700"/>
+  <text x="240" y="213" fill="#d4d4d4" text-anchor="middle">graph</text>
+</svg>

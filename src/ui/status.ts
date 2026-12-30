@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import type { Client } from '../cli/client.js';
-import { failedState, stateOf } from '../cli/state.js';
-import type { StatusState } from '../types';
+import { failedState, setupOf, stateOf } from '../cli/state.js';
+import type { Action, StatusState } from '../types';
 import { activeFolder } from './folder.js';
-import { describeFailure, installAction, needsInstallation, openInstallation } from './messages.js';
+import { describeFailure, failureActions, graphActions } from './messages.js';
 
 /** The status bar item with the state of the graph of the active folder. */
 export class StatusBar implements vscode.Disposable {
@@ -14,11 +14,11 @@ export class StatusBar implements vscode.Disposable {
 
   /**
    * @param client - Asks the command.
-   * @param read - Called with each state that is read.
+   * @param read - Called with each state that is read, or `undefined` without a folder.
    */
   constructor(
     private readonly client: Client,
-    private readonly read: (state: StatusState) => void = () => {},
+    private readonly read: (state: StatusState | undefined) => void = () => {},
   ) {
     this.item.command = 'sharedgraph.showStatus';
     this.item.name = 'Sharedgraph';
@@ -39,6 +39,7 @@ export class StatusBar implements vscode.Disposable {
     if (!folder) {
       this.state = undefined;
       this.item.hide();
+      this.read(undefined);
       return;
     }
     this.item.text = `$(sync~spin) Sharedgraph`;
@@ -73,17 +74,17 @@ export class StatusBar implements vscode.Disposable {
       return;
     }
     const [title = '', ...rest] = details(state);
-    const again = vscode.l10n.t('Refresh');
-    const install =
-      state.kind === 'failed' && needsInstallation(state.failure) ? [installAction()] : [];
+    const actions = [
+      { label: vscode.l10n.t('Refresh'), command: 'sharedgraph.refresh' },
+      ...stateActions(state),
+    ];
     const chosen = await vscode.window.showInformationMessage(
       title,
       { modal: true, detail: rest.join('\n') },
-      again,
-      ...install,
+      ...actions.map((action) => action.label),
     );
-    if (chosen === again) await this.refresh();
-    else if (chosen) await openInstallation();
+    const action = actions.find((found) => found.label === chosen);
+    if (action) await vscode.commands.executeCommand(action.command);
   }
 
   dispose(): void {
@@ -92,29 +93,42 @@ export class StatusBar implements vscode.Disposable {
   }
 }
 
+function stateActions(state: StatusState): Action[] {
+  if (state.kind === 'failed') return failureActions(state.failure, state.detail);
+  return state.kind === 'current' ? [] : graphActions();
+}
+
 function text(state: StatusState): string {
   switch (state.kind) {
     case 'current':
-      return `$(check) ${vscode.l10n.t('Graph up to date')}`;
-    case 'behind': {
-      const behind = state.answer.graph?.behind;
-      return `$(history) ${
-        behind ? vscode.l10n.t('Graph {0} behind', behind) : vscode.l10n.t('Graph outdated')
-      }`;
-    }
+      return `$(check) ${vscode.l10n.t('Sharedgraph: up to date')}`;
+    case 'behind':
+      return `$(history) ${behindText(state.answer.graph?.behind)}`;
     case 'none':
-      return `$(circle-slash) ${vscode.l10n.t('No graph')}`;
+      return `$(circle-slash) ${vscode.l10n.t('Sharedgraph: no graph')}`;
     case 'failed':
-      if (state.failure === 'missing') {
-        return `$(warning) ${vscode.l10n.t('Sharedgraph not found')}`;
-      }
-      if (state.failure === 'outdated') {
-        return `$(warning) ${vscode.l10n.t('Sharedgraph too old')}`;
-      }
-      if (state.detail.code === 'graph.missing' || state.detail.code === 'project.unknown') {
-        return `$(circle-slash) ${vscode.l10n.t('No graph')}`;
-      }
-      return `$(warning) ${vscode.l10n.t('Sharedgraph failed')}`;
+      return failedText(state);
+  }
+}
+
+function behindText(behind: number | null | undefined): string {
+  if (!behind) return vscode.l10n.t('Sharedgraph: graph outdated');
+  return behind === 1
+    ? vscode.l10n.t('Sharedgraph: 1 commit behind')
+    : vscode.l10n.t('Sharedgraph: {0} commits behind', behind);
+}
+
+function failedText(state: StatusState): string {
+  switch (setupOf(state)) {
+    case 'missing':
+    case 'noRepository':
+      return `$(warning) ${vscode.l10n.t('Sharedgraph: set up')}`;
+    case 'outdated':
+      return `$(warning) ${vscode.l10n.t('Sharedgraph: command too old')}`;
+    case 'noGraph':
+      return `$(circle-slash) ${vscode.l10n.t('Sharedgraph: no graph')}`;
+    default:
+      return `$(warning) ${vscode.l10n.t('Sharedgraph: failed')}`;
   }
 }
 

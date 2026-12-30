@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Consolas, Menlo, monospace" font-size="15">
+  <rect width="480" height="270" rx="12" fill="#1e1e1e"/>
+  <path d="M130 68 L180 135" stroke="#808080" stroke-width="2" fill="none"/>
+  <path d="M130 202 L180 135" stroke="#808080" stroke-width="2" fill="none"/>
+  <path d="M300 135 L330 135" stroke="#808080" stroke-width="2" fill="none"/>
+  <rect x="20" y="50" width="110" height="36" rx="6" fill="#252526" stroke="#4fc1ff"/>
+  <text x="75" y="73" fill="#d4d4d4" text-anchor="middle">checkout</text>
+  <rect x="20" y="184" width="110" height="36" rx="6" fill="#252526" stroke="#4fc1ff"/>
+  <text x="75" y="207" fill="#d4d4d4" text-anchor="middle">reorder</text>
+  <rect x="180" y="117" width="120" height="36" rx="6" fill="#252526" stroke="#cca700"/>
+  <text x="240" y="140" fill="#d4d4d4" text-anchor="middle">cartTotal</text>
+  <rect x="330" y="117" width="130" height="36" rx="6" fill="#252526" stroke="#4fc1ff"/>
+  <text x="395" y="140" fill="#d4d4d4" text-anchor="middle">formatPrice</text>
+</svg>

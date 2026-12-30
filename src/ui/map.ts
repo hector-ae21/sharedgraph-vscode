@@ -10,7 +10,7 @@ import { symbolLabel } from '../cli/results.js';
 import type { CallMap, ChainNode, LeftOut, Page, PathAnswer, SymbolRef } from '../types';
 import { activeFolder } from './folder.js';
 import { shown as translated } from './label.js';
-import { describeFailure } from './messages.js';
+import { showFailure } from './messages.js';
 import { openLocation, pickTarget, symbolAtCursor, tellNotFound, withProgress } from './query.js';
 
 const MAX_NAME = 200;
@@ -114,10 +114,7 @@ export class MapPanel implements vscode.Disposable {
       await withProgress(symbol, task);
     } catch (error) {
       if (!(error instanceof CommandFailure)) throw error;
-      if (error.kind === 'cancelled') return;
-      void vscode.window.showWarningMessage(
-        describeFailure(error.kind, error.message, error.detail),
-      );
+      showFailure(error.kind, error.message, error.detail);
     }
   }
 

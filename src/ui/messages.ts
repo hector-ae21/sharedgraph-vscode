@@ -1,8 +1,6 @@
 import * as vscode from 'vscode';
 import { MINIMUM_VERSION } from '../cli/client.js';
-import type { FailureDetail, FailureKind } from '../types';
-
-const INSTALL_PAGE = 'https://docs.harrechea.dev/sharedgraph/getting-started/installation/';
+import type { Action, FailureDetail, FailureKind } from '../types';
 
 /**
  * A failure in the words of the user.
@@ -51,22 +49,43 @@ export function describeFailure(kind: FailureKind, message: string, detail: Fail
 }
 
 /**
- * Whether installing or updating Sharedgraph may fix a failure.
+ * The buttons that fetch a graph or build one.
+ *
+ * @returns The two actions.
+ */
+export function graphActions(): Action[] {
+  return [
+    { label: vscode.l10n.t('Pull the Shared Graph'), command: 'sharedgraph.pullGraph' },
+    { label: vscode.l10n.t('Build the Graph'), command: 'sharedgraph.buildGraph' },
+  ];
+}
+
+/**
+ * The buttons that solve a failure.
  *
  * @param kind - Why the command gave no answer.
+ * @param detail - What else is known.
+ * @returns The actions, none when there is nothing to offer.
  */
-export function needsInstallation(kind: FailureKind): boolean {
-  return kind === 'missing' || kind === 'outdated';
-}
-
-/** The button that opens the installation page. */
-export function installAction(): string {
-  return vscode.l10n.t('Open installation page');
-}
-
-/** Opens the installation page in the browser. */
-export async function openInstallation(): Promise<void> {
-  await vscode.env.openExternal(vscode.Uri.parse(INSTALL_PAGE));
+export function failureActions(kind: FailureKind, detail: FailureDetail): Action[] {
+  if (kind === 'missing' || kind === 'outdated') {
+    const install =
+      kind === 'missing'
+        ? vscode.l10n.t('Install the Command')
+        : vscode.l10n.t('Update the Command');
+    return [
+      { label: install, command: 'sharedgraph.installCommand' },
+      {
+        label: vscode.l10n.t('Open Installation Page'),
+        command: 'sharedgraph.openInstallationPage',
+      },
+    ];
+  }
+  if (detail.code === 'graph.missing') return graphActions();
+  if (detail.code === 'project.unknown') {
+    return [{ label: vscode.l10n.t('Get Started'), command: 'sharedgraph.getStarted' }];
+  }
+  return [];
 }
 
 /**
@@ -79,8 +98,10 @@ export async function openInstallation(): Promise<void> {
 export function showFailure(kind: FailureKind, message: string, detail: FailureDetail): void {
   if (kind === 'cancelled') return;
   const text = describeFailure(kind, message, detail);
-  const actions = needsInstallation(kind) ? [installAction()] : [];
-  void vscode.window.showWarningMessage(text, ...actions).then(async (chosen) => {
-    if (chosen) await openInstallation();
+  const actions = failureActions(kind, detail);
+  const labels = actions.map((action) => action.label);
+  void vscode.window.showWarningMessage(text, ...labels).then(async (chosen) => {
+    const action = actions.find((found) => found.label === chosen);
+    if (action) await vscode.commands.executeCommand(action.command);
   });
 }

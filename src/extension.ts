@@ -1,12 +1,22 @@
 import * as vscode from 'vscode';
 import { Client } from './cli/client.js';
-import type { ChainNode, ExtensionApi, LensTarget, QueryKind, StatusState } from './types';
+import type {
+  ChainNode,
+  ExtensionApi,
+  LensTarget,
+  QueryKind,
+  SetupState,
+  StatusState,
+} from './types';
 import { ChainTree } from './ui/chain.js';
+import { WalkthroughSteps } from './ui/done.js';
 import { watchHead } from './ui/git.js';
 import { CallerLenses } from './ui/lens.js';
+import { setupOf } from './cli/state.js';
 import { MapPanel } from './ui/map.js';
 import { noticeBehind } from './ui/notice.js';
 import { Queries } from './ui/query.js';
+import { registerSetup } from './ui/setup.js';
 import { StatusBar } from './ui/status.js';
 import { ResultsTree } from './ui/tree.js';
 
@@ -23,7 +33,12 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     () => vscode.workspace.getConfiguration('sharedgraph').get<string>('path') ?? '',
   );
   let graph = '';
+  let setup: SetupState | undefined;
+  const steps = new WalkthroughSteps();
   const status: StatusBar = new StatusBar(client, (state) => {
+    setup = setupOf(state);
+    void vscode.commands.executeCommand('setContext', 'sharedgraph.state', setup);
+    steps.update(state && setup);
     noticeBehind(state, context.workspaceState);
     const now = graphKey(state);
     if (now === graph) return;
@@ -77,6 +92,11 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
     vscode.window.onDidChangeActiveTextEditor((editor) => {
       if (editor) void status.followFolder();
     }),
+    steps,
+    ...registerSetup(context.extension.id, refresh, steps),
+    vscode.window.onDidChangeWindowState((window) => {
+      if (window.focused && setup && setup !== 'ready') refresh();
+    }),
     vscode.workspace.onDidChangeWorkspaceFolders(refresh),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('sharedgraph.path')) refresh();
@@ -88,6 +108,7 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
 
   return {
     status: () => status.current(),
+    setup: () => setupOf(status.current()),
     results: () => tree.files(),
     chain: (node) => chain.getChildren(node),
     map: () => map.page(),
@@ -95,7 +116,8 @@ export function activate(context: vscode.ExtensionContext): ExtensionApi {
   };
 }
 
-function graphKey(state: StatusState): string {
+function graphKey(state: StatusState | undefined): string {
+  if (!state) return '';
   if (state.kind === 'failed') return state.kind;
   const { project, head, graph } = state.answer;
   return [project, head, graph?.commit].join('@');

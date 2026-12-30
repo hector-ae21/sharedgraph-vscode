@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" font-family="Consolas, Menlo, monospace" font-size="15">
+  <rect width="480" height="270" rx="12" fill="#1e1e1e"/>
+  <rect x="30" y="100" width="420" height="34" fill="#007acc"/>
+  <text x="46" y="122" fill="#ffffff">main   Sharedgraph: up to date</text>
+  <rect x="30" y="160" width="420" height="34" fill="#007acc"/>
+  <text x="46" y="182" fill="#ffffff">main   Sharedgraph: 3 commits behind</text>
+</svg>
